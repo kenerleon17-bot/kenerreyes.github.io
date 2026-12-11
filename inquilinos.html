@@ -1,204 +1,483 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<title>Gestión de Inquilinos</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Inquilinos</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
-<style>
-body {
-  font-family: "Georgia", serif;
-  background: linear-gradient(to bottom right, #eef3f8, #dce6f2);
-  margin: 0;
-}
+    body {
+      font-family: "Georgia", serif;
+      background: linear-gradient(135deg, #eef3f8 0%, #dce6f2 100%);
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px 16px 48px;
+      color: #2c3e50;
+    }
 
-/* TITULO */
-h1 {
-  text-align: center;
-  font-size: 38px;
-  padding: 20px;
-  color: #2c3e50;
-}
+    h1 {
+      text-align: center;
+      font-size: clamp(28px, 4.5vw, 38px);
+      margin: 0 0 24px;
+      color: #2c3e50;
+      font-weight: 600;
+    }
 
-/* CONTENEDOR */
-.container {
-  width: 92%;
-  margin: auto;
-  background: #ffffff;
-  padding: 20px;
-  border-radius: 10px;
-  border: 2px solid #c9d6e3;
-  box-shadow: 0 10px 20px rgba(0,0,0,0.05);
-}
+    .container {
+      width: 100%;
+      max-width: 980px;
+      margin: auto;
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 14px;
+      border: 1.5px solid #c9d6e3;
+      box-shadow: 0 12px 28px rgba(44, 62, 80, 0.08);
+    }
 
-/* BLOQUES */
-.bloque {
-  margin-bottom: 15px;
-  text-align: center;
-}
+    .resumen {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
 
-/* INPUTS */
-input {
-  padding: 6px;
-  margin: 5px;
-  border: 1px solid #b0c4d4;
-  border-radius: 5px;
-  background: #f8fbff;
-}
+    .stat {
+      background: #f5f9fd;
+      border: 1px solid #d3dde6;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
 
-/* BOTONES */
-button {
-  background: #4a6fa5;
-  color: white;
-  padding: 8px 14px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  margin: 5px;
-  transition: 0.3s;
-}
+    .stat-label {
+      display: block;
+      font-size: 13px;
+      color: #5c6f82;
+      margin-bottom: 4px;
+    }
 
-button:hover {
-  background: #3a5c8a;
-  transform: translateY(-2px);
-}
+    .stat-valor {
+      font-size: 20px;
+      font-weight: 600;
+      color: #2c3e50;
+    }
 
-/* TABLA */
-table {
-  width: 100%;
-  margin-top: 15px;
-  border-collapse: collapse;
-}
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
 
-th {
-  background: #4a6fa5;
-  color: white;
-  padding: 10px;
-}
+    .campo {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      gap: 6px;
+    }
 
-td {
-  border: 1px solid #d3dde6;
-  padding: 6px;
-  text-align: center;
-}
+    .campo label {
+      font-size: 14px;
+      color: #2c3e50;
+      font-weight: 600;
+    }
 
-tr:nth-child(even) {
-  background: #f5f9fd;
-}
-</style>
+    input {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 9px 11px;
+      width: 100%;
+      border: 1.5px solid #b0c4d4;
+      border-radius: 8px;
+      background: #f8fbff;
+      color: #1f2d3d;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    input:focus {
+      border-color: #4a6fa5;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.15);
+    }
+
+    .acciones-form {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      background: #4a6fa5;
+      color: #ffffff;
+      padding: 9px 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover {
+      background: #3a5c8a;
+      transform: translateY(-1px);
+      box-shadow: 0 5px 12px rgba(58, 92, 138, 0.2);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button.secundario {
+      background: #6c849d;
+    }
+
+    button.secundario:hover {
+      background: #556c84;
+    }
+
+    button.editar {
+      background: #3b7a9e;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    button.editar:hover {
+      background: #2e6280;
+    }
+
+    button.eliminar {
+      background: #b84a4a;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    button.eliminar:hover {
+      background: #993838;
+    }
+
+    .mensaje {
+      min-height: 20px;
+      text-align: center;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .error {
+      color: #c0392b;
+    }
+
+    .exito {
+      color: #1e8449;
+    }
+
+    .tabla-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 580px;
+    }
+
+    th {
+      background: #4a6fa5;
+      color: #ffffff;
+      padding: 11px 10px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    td {
+      border: 1px solid #d3dde6;
+      padding: 9px 10px;
+      text-align: center;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    tr:nth-child(even) td {
+      background: #f5f9fd;
+    }
+
+    .acciones-fila {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+  </style>
 </head>
-
 <body>
 
-<h1>Gestión de Inquilinos</h1>
+  <h1>Gestión de Inquilinos</h1>
 
-<div class="container">
+  <div class="container">
+    <div class="resumen">
+      <div class="stat">
+        <span class="stat-label">Inquilinos registrados</span>
+        <span id="totalInquilinos" class="stat-valor">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Total de personas</span>
+        <span id="totalPersonas" class="stat-valor">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Suma de arriendos</span>
+        <span id="totalArriendo" class="stat-valor">$0</span>
+      </div>
+    </div>
 
-  <!-- FORM -->
-  <div class="bloque">
-    Nombre: <input type="text" id="nombre">
-    Habitación: <input type="text" id="habitacion">
-    Arriendo: <input type="number" id="arriendo">
-    Personas: <input type="number" id="personas" value="1">
+    <div class="form-grid">
+      <div class="campo">
+        <label for="nombre">Nombre</label>
+        <input type="text" id="nombre" placeholder="Ej. Juan Pérez">
+      </div>
+      <div class="campo">
+        <label for="habitacion">Habitación</label>
+        <input type="text" id="habitacion" placeholder="Ej. 101 o Planta Alta">
+      </div>
+      <div class="campo">
+        <label for="arriendo">Arriendo</label>
+        <input type="number" id="arriendo" min="0" step="any" placeholder="0">
+      </div>
+      <div class="campo">
+        <label for="personas">Personas</label>
+        <input type="number" id="personas" min="1" step="1" value="1">
+      </div>
+    </div>
+
+    <div id="mensaje" class="mensaje"></div>
+
+    <div class="acciones-form">
+      <button type="button" id="btnGuardar" onclick="guardar()">Agregar</button>
+      <button type="button" id="btnCancelar" class="secundario" style="display:none;" onclick="cancelarEdicion()">Cancelar edición</button>
+      <button type="button" class="secundario" onclick="volverMenu()">Volver al Menú</button>
+    </div>
+
+    <div class="tabla-wrapper">
+      <table id="tabla">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nombre</th>
+            <th>Habitación</th>
+            <th>Arriendo</th>
+            <th>Personas</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpoTabla"></tbody>
+      </table>
+    </div>
   </div>
 
-  <div class="bloque">
-    <button onclick="agregar()">Agregar</button>
-    <button onclick="volverMenu()">Volver al Menú</button>
-  </div>
+  <script>
+    let editandoClave = null;
 
-  <!-- TABLA -->
-  <table id="tabla">
-    <tr>
-      <th>#</th>
-      <th>Nombre</th>
-      <th>Habitación</th>
-      <th>Arriendo</th>
-      <th>Personas</th>
-      <th>Acción</th>
-    </tr>
-  </table>
+    function mostrarMensaje(texto, tipo = "error") {
+      const el = document.getElementById("mensaje");
+      el.textContent = texto;
+      el.className = `mensaje ${tipo}`;
+    }
 
-</div>
+    function obtenerDatos() {
+      try {
+        return JSON.parse(localStorage.getItem("inquilinos")) || {};
+      } catch {
+        return {};
+      }
+    }
 
-<script>
+    function guardarDatos(datos) {
+      localStorage.setItem("inquilinos", JSON.stringify(datos));
+    }
 
-// AGREGAR
-function agregar(){
-  let nombre = document.getElementById("nombre").value.trim().toLowerCase();
-  let habitacion = document.getElementById("habitacion").value;
-  let arriendo = document.getElementById("arriendo").value;
-  let personas = document.getElementById("personas").value || 1;
+    function formatearMonto(valor) {
+      const num = Number(valor) || 0;
+      return "$" + num.toLocaleString("es-AR", { maximumFractionDigits: 2 });
+    }
 
-  if(!nombre) return alert("Falta nombre");
+    function guardar() {
+      const nombreInput = document.getElementById("nombre");
+      const habitacionInput = document.getElementById("habitacion");
+      const arriendoInput = document.getElementById("arriendo");
+      const personasInput = document.getElementById("personas");
 
-  let datos = JSON.parse(localStorage.getItem("inquilinos")) || {};
+      const nombreLimpio = nombreInput.value.trim();
+      if (!nombreLimpio) {
+        mostrarMensaje("Completá el nombre del inquilino.", "error");
+        nombreInput.focus();
+        return;
+      }
 
-  datos[nombre] = {
-    habitacion: habitacion,
-    arriendo: parseFloat(arriendo),
-    personas: parseInt(personas)
-  };
+      const claveNueva = nombreLimpio.toLowerCase();
+      const habitacion = habitacionInput.value.trim() || "-";
+      const arriendoNum = parseFloat(arriendoInput.value);
+      const arriendo = Number.isFinite(arriendoNum) && arriendoNum >= 0 ? arriendoNum : 0;
+      const personasNum = parseInt(personasInput.value, 10);
+      const personas = Number.isFinite(personasNum) && personasNum >= 1 ? personasNum : 1;
 
-  localStorage.setItem("inquilinos", JSON.stringify(datos));
+      const datos = obtenerDatos();
 
-  cargar();
-  limpiar();
-}
+      if (!editandoClave && Object.prototype.hasOwnProperty.call(datos, claveNueva)) {
+        mostrarMensaje("Ya existe un inquilino con ese nombre. Usá Editar para modificarlo.", "error");
+        return;
+      }
 
-// CARGAR
-function cargar(){
-  let datos = JSON.parse(localStorage.getItem("inquilinos")) || {};
-  let tabla = document.getElementById("tabla");
+      if (editandoClave && editandoClave !== claveNueva) {
+        delete datos[editandoClave];
+      }
 
-  tabla.innerHTML = `
-    <tr>
-      <th>#</th><th>Nombre</th><th>Habitación</th>
-      <th>Arriendo</th><th>Personas</th><th>Acción</th>
-    </tr>
-  `;
+      datos[claveNueva] = {
+        nombre: nombreLimpio,
+        habitacion,
+        arriendo,
+        personas
+      };
 
-  let i = 1;
+      guardarDatos(datos);
+      const eraEdicion = Boolean(editandoClave);
+      limpiar();
+      cargar();
+      mostrarMensaje(eraEdicion ? "Inquilino actualizado." : "Inquilino agregado.", "exito");
+    }
 
-  for(let n in datos){
-    let fila = tabla.insertRow();
+    function iniciarEdicion(clave) {
+      const datos = obtenerDatos();
+      const item = datos[clave];
+      if (!item) return;
 
-    fila.innerHTML = `
-      <td>${i++}</td>
-      <td>${n}</td>
-      <td>${datos[n].habitacion}</td>
-      <td>${datos[n].arriendo}</td>
-      <td>${datos[n].personas}</td>
-      <td><button onclick="eliminar('${n}')">Eliminar</button></td>
-    `;
-  }
-}
+      editandoClave = clave;
+      document.getElementById("nombre").value = item.nombre || clave;
+      document.getElementById("habitacion").value = item.habitacion === "-" ? "" : (item.habitacion || "");
+      document.getElementById("arriendo").value = item.arriendo ?? 0;
+      document.getElementById("personas").value = item.personas ?? 1;
 
-// ELIMINAR
-function eliminar(nombre){
-  let datos = JSON.parse(localStorage.getItem("inquilinos")) || {};
-  delete datos[nombre];
+      document.getElementById("btnGuardar").textContent = "Guardar cambios";
+      document.getElementById("btnCancelar").style.display = "inline-block";
+      mostrarMensaje(`Editando a ${item.nombre || clave}`, "exito");
+      document.getElementById("nombre").focus();
+    }
 
-  localStorage.setItem("inquilinos", JSON.stringify(datos));
-  cargar();
-}
+    function cancelarEdicion() {
+      limpiar();
+      mostrarMensaje("", "error");
+    }
 
-// LIMPIAR
-function limpiar(){
-  document.getElementById("nombre").value="";
-  document.getElementById("habitacion").value="";
-  document.getElementById("arriendo").value="";
-  document.getElementById("personas").value=1;
-}
+    function eliminar(clave) {
+      const datos = obtenerDatos();
+      if (!Object.prototype.hasOwnProperty.call(datos, clave)) return;
 
-// VOLVER
-function volverMenu(){
-  window.location.href = "menu.html";
-}
+      delete datos[clave];
+      guardarDatos(datos);
 
-// INICIO
-window.onload = cargar;
+      if (editandoClave === clave) {
+        limpiar();
+      }
 
-</script>
+      cargar();
+      mostrarMensaje("Inquilino eliminado.", "exito");
+    }
 
+    function cargar() {
+      const datos = obtenerDatos();
+      const tbody = document.getElementById("cuerpoTabla");
+      tbody.innerHTML = "";
+
+      const claves = Object.keys(datos);
+      let sumaArriendo = 0;
+      let sumaPersonas = 0;
+
+      if (claves.length === 0) {
+        const fila = document.createElement("tr");
+        const celda = document.createElement("td");
+        celda.colSpan = 6;
+        celda.textContent = "No hay inquilinos registrados todavía.";
+        fila.appendChild(celda);
+        tbody.appendChild(fila);
+      } else {
+        claves.forEach((clave, idx) => {
+          const item = datos[clave] || {};
+          const nombreMostrar = item.nombre || clave;
+          const habitacionMostrar = item.habitacion || "-";
+          const arriendoNum = Number(item.arriendo) || 0;
+          const personasNum = Number(item.personas) || 1;
+
+          sumaArriendo += arriendoNum;
+          sumaPersonas += personasNum;
+
+          const fila = document.createElement("tr");
+
+          const celdas = [
+            String(idx + 1),
+            nombreMostrar,
+            habitacionMostrar,
+            formatearMonto(arriendoNum),
+            String(personasNum)
+          ];
+
+          celdas.forEach((texto) => {
+            const td = document.createElement("td");
+            td.textContent = texto;
+            fila.appendChild(td);
+          });
+
+          const tdAccion = document.createElement("td");
+          const divAcciones = document.createElement("div");
+          divAcciones.className = "acciones-fila";
+
+          const btnEditar = document.createElement("button");
+          btnEditar.type = "button";
+          btnEditar.className = "editar";
+          btnEditar.textContent = "Editar";
+          btnEditar.addEventListener("click", () => iniciarEdicion(clave));
+
+          const btnEliminar = document.createElement("button");
+          btnEliminar.type = "button";
+          btnEliminar.className = "eliminar";
+          btnEliminar.textContent = "Eliminar";
+          btnEliminar.addEventListener("click", () => eliminar(clave));
+
+          divAcciones.appendChild(btnEditar);
+          divAcciones.appendChild(btnEliminar);
+          tdAccion.appendChild(divAcciones);
+          fila.appendChild(tdAccion);
+
+          tbody.appendChild(fila);
+        });
+      }
+
+      document.getElementById("totalInquilinos").textContent = String(claves.length);
+      document.getElementById("totalPersonas").textContent = String(sumaPersonas);
+      document.getElementById("totalArriendo").textContent = formatearMonto(sumaArriendo);
+    }
+
+    function limpiar() {
+      editandoClave = null;
+      document.getElementById("nombre").value = "";
+      document.getElementById("habitacion").value = "";
+      document.getElementById("arriendo").value = "";
+      document.getElementById("personas").value = "1";
+      document.getElementById("btnGuardar").textContent = "Agregar";
+      document.getElementById("btnCancelar").style.display = "none";
+    }
+
+    function volverMenu() {
+      window.location.href = "menu.html";
+    }
+
+    window.addEventListener("load", cargar);
+  </script>
 </body>
 </html>
