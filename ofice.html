@@ -1,194 +1,469 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<title>Gestión de Oficina</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Oficina</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
-<style>
-body {
-  font-family: "Georgia", serif;
-  background: #eef3f8; /* fondo suave */
-  margin: 0;
-}
+    body {
+      font-family: "Georgia", serif;
+      background: linear-gradient(135deg, #eef3f8 0%, #dce6f2 100%);
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px 16px 56px;
+      color: #2c3e50;
+    }
 
-/* Título */
-.titulo {
-  text-align: center;
-  font-size: 38px;
-  padding: 20px;
-  color: #2c3e50;
-}
+    .titulo {
+      text-align: center;
+      font-size: clamp(28px, 4.5vw, 38px);
+      margin: 0 0 24px;
+      color: #2c3e50;
+      font-weight: 600;
+    }
 
-/* Contenedor */
-.container {
-  width: 90%;
-  margin: auto;
-  background: #ffffff;
-  padding: 20px;
-  border: 2px solid #c9d6e3;
-  border-radius: 8px;
-}
+    .container {
+      width: 100%;
+      max-width: 980px;
+      margin: auto;
+      background: #ffffff;
+      padding: 24px;
+      border: 1.5px solid #c9d6e3;
+      border-radius: 14px;
+      box-shadow: 0 12px 28px rgba(44, 62, 80, 0.08);
+    }
 
-/* Inputs */
-input, select {
-  padding: 6px;
-  margin: 6px;
-  border: 1px solid #b0c4d4;
-  border-radius: 4px;
-  background: #f8fbff;
-}
+    .barra-superior {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e1e9f0;
+    }
 
-/* Botones */
-button {
-  background: #4a6fa5;
-  color: white;
-  padding: 8px 12px;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  margin: 5px;
-}
+    .grupo-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-button:hover {
-  background: #3a5c8a;
-}
+    label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #2c3e50;
+    }
 
-/* Tabla */
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 15px;
-}
+    input, select {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 8px 10px;
+      border: 1.5px solid #b0c4d4;
+      border-radius: 8px;
+      background: #f8fbff;
+      color: #1f2d3d;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
 
-th {
-  background: #4a6fa5;
-  color: white;
-  padding: 8px;
-}
+    input:focus, select:focus {
+      border-color: #4a6fa5;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.15);
+    }
 
-td {
-  border: 1px solid #d3dde6;
-  padding: 6px;
-  text-align: center;
-}
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
 
-tr:nth-child(even) {
-  background: #f5f9fd;
-}
-</style>
+    .campo {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .campo input,
+    .campo select {
+      width: 100%;
+    }
+
+    .acciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      background: #4a6fa5;
+      color: #ffffff;
+      padding: 9px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover {
+      background: #3a5c8a;
+      transform: translateY(-1px);
+      box-shadow: 0 5px 12px rgba(58, 92, 138, 0.2);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button.secundario {
+      background: #6c849d;
+    }
+
+    button.secundario:hover {
+      background: #556c84;
+    }
+
+    button.peligro {
+      background: #b84a4a;
+      padding: 6px 11px;
+      font-size: 13px;
+    }
+
+    button.peligro:hover {
+      background: #993838;
+    }
+
+    .mensaje {
+      min-height: 20px;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .error { color: #c0392b; }
+    .exito { color: #1e8449; }
+
+    .resumen {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      background: #f5f9fd;
+      border: 1px solid #d3dde6;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 13px;
+      color: #5c6f82;
+      margin-bottom: 4px;
+    }
+
+    .stat-valor {
+      font-size: 18px;
+      font-weight: 600;
+      color: #2c3e50;
+    }
+
+    .tabla-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+    }
+
+    th {
+      background: #4a6fa5;
+      color: #ffffff;
+      padding: 10px 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    td {
+      border: 1px solid #d3dde6;
+      padding: 8px;
+      text-align: center;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    tr:nth-child(even) td {
+      background: #f5f9fd;
+    }
+  </style>
 </head>
-
 <body>
 
-<h1 class="titulo">Gestión de Oficina</h1>
+  <h1 class="titulo">Gestión de Oficina</h1>
 
-<div class="container">
-
-    <!-- MES -->
-    <div>
-        Mes:
+  <div class="container">
+    <div class="barra-superior">
+      <div class="grupo-inline">
+        <label for="mes">Mes:</label>
         <select id="mes" onchange="cargarDatos()">
-            <option value="enero">Enero</option>
-            <option value="febrero">Febrero</option>
-            <option value="marzo">Marzo</option>
-            <option value="abril">Abril</option>
-            <option value="mayo">Mayo</option>
-            <option value="junio">Junio</option>
-            <option value="julio">Julio</option>
-            <option value="agosto">Agosto</option>
-            <option value="septiembre">Septiembre</option>
-            <option value="octubre">Octubre</option>
-            <option value="noviembre">Noviembre</option>
-            <option value="diciembre">Diciembre</option>
+          <option value="enero">Enero</option>
+          <option value="febrero">Febrero</option>
+          <option value="marzo">Marzo</option>
+          <option value="abril">Abril</option>
+          <option value="mayo">Mayo</option>
+          <option value="junio">Junio</option>
+          <option value="julio">Julio</option>
+          <option value="agosto">Agosto</option>
+          <option value="septiembre">Septiembre</option>
+          <option value="octubre">Octubre</option>
+          <option value="noviembre">Noviembre</option>
+          <option value="diciembre">Diciembre</option>
         </select>
+      </div>
+
+      <button type="button" class="secundario" onclick="volverMenu()">Volver al Menú</button>
     </div>
 
-    <!-- SERVICIOS -->
-    <div>
-        Luz Total: <input type="number" id="luz" value="0">
-        Agua Total: <input type="number" id="agua" value="0">
+    <div class="resumen">
+      <div class="stat">
+        <span class="stat-label">Luz Total</span>
+        <span id="resLuz" class="stat-valor">$0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Agua Total</span>
+        <span id="resAgua" class="stat-valor">$0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Total Servicios</span>
+        <span id="resTotalServicios" class="stat-valor">$0</span>
+      </div>
     </div>
 
-    <!-- INGRESO -->
-    <div>
-        Nombre:
-        <input type="text" id="nombre" placeholder="Escribir nombre...">
+    <div class="form-grid">
+      <div class="campo">
+        <label for="luz">Luz Total</label>
+        <input type="number" id="luz" min="0" step="any" value="0" oninput="actualizarResumen()">
+      </div>
+      <div class="campo">
+        <label for="agua">Agua Total</label>
+        <input type="number" id="agua" min="0" step="any" value="0" oninput="actualizarResumen()">
+      </div>
+      <div class="campo">
+        <label for="nombre">Nombre / Registro</label>
+        <input type="text" id="nombre" placeholder="Escribir nombre o concepto..." onkeydown="manejarEnter(event)">
+      </div>
+      <div class="campo">
+        <label for="monto">Monto (opcional)</label>
+        <input type="number" id="monto" min="0" step="any" value="0">
+      </div>
     </div>
 
-    <!-- BOTONES -->
-    <div>
-        <button onclick="guardar()">Guardar</button>
-        <button onclick="volverMenu()">Volver al Menú</button>
+    <div id="mensaje" class="mensaje"></div>
+
+    <div class="acciones">
+      <button type="button" onclick="agregarRegistro()">Agregar registro</button>
+      <button type="button" onclick="guardar()">Guardar mes</button>
     </div>
 
-</div>
+    <div class="tabla-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nombre / Concepto</th>
+            <th>Monto</th>
+            <th>Estado</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody id="tablaCuerpo"></tbody>
+      </table>
+    </div>
+  </div>
 
-<script>
+  <script>
+    const tablaCuerpo = document.getElementById("tablaCuerpo");
 
-// CARGAR DATOS (ejemplo)
-function cargarDatos(){
-  document.getElementById("luz").value = Math.floor(Math.random() * 100);
-  document.getElementById("agua").value = Math.floor(Math.random() * 100);
-}
-
-// GUARDAR
-function guardar(){
-  alert("Datos guardados correctamente.");
-}
-
-// VOLVER
-function volverMenu(){
-  window.location.href = "menu.html";
-}
-
-</script>
-<script>
-// 🔥 SOLUCIÓN REAL DE FOCO PARA ELECTRON
-
-function recuperarFoco() {
-  let input = document.querySelector("input:focus");
-
-  if (!input) {
-    let primero = document.querySelector("input, select");
-    if (primero) primero.focus();
-  }
-}
-
-// cuando hacés click en cualquier lado
-document.addEventListener("click", () => {
-  setTimeout(recuperarFoco, 10);
-});
-
-// cuando cambia algo
-document.addEventListener("change", () => {
-  setTimeout(recuperarFoco, 10);
-});
-
-// cuando la ventana vuelve
-window.addEventListener("focus", recuperarFoco);
-
-// al cargar
-window.addEventListener("load", recuperarFoco);
-</script>
-<script>
-// 🔥 ARREGLA EL FOCO AUTOMÁTICAMENTE
-
-document.addEventListener("click", () => {
-  setTimeout(() => {
-    let active = document.activeElement;
-
-    if (!active || active === document.body) {
-      let input = document.querySelector("input, select");
-      if (input) input.focus();
+    function mostrarMensaje(texto, tipo = "error") {
+      const el = document.getElementById("mensaje");
+      el.textContent = texto;
+      el.className = `mensaje ${tipo}`;
     }
-  }, 10);
-});
 
-// También al cargar
-window.onload = () => {
-  let input = document.querySelector("input, select");
-  if (input) input.focus();
-};
-</script>
+    function formatearMonto(valor) {
+      const num = Number(valor) || 0;
+      return "$" + num.toLocaleString("es-AR", { maximumFractionDigits: 2 });
+    }
+
+    function actualizarResumen() {
+      const luz = Number(document.getElementById("luz").value) || 0;
+      const agua = Number(document.getElementById("agua").value) || 0;
+      document.getElementById("resLuz").textContent = formatearMonto(luz);
+      document.getElementById("resAgua").textContent = formatearMonto(agua);
+      document.getElementById("resTotalServicios").textContent = formatearMonto(luz + agua);
+    }
+
+    function construirFila(item, indice) {
+      const fila = document.createElement("tr");
+
+      const tdNum = document.createElement("td");
+      tdNum.textContent = String(indice);
+
+      const tdNombre = document.createElement("td");
+      tdNombre.textContent = item.nombre;
+
+      const tdMonto = document.createElement("td");
+      tdMonto.dataset.monto = String(Number(item.monto) || 0);
+      tdMonto.textContent = formatearMonto(item.monto);
+
+      const tdEstado = document.createElement("td");
+      const select = document.createElement("select");
+      ["Pendiente", "Pagado"].forEach((estadoOp) => {
+        const opt = document.createElement("option");
+        opt.value = estadoOp;
+        opt.textContent = estadoOp;
+        if (item.estado === estadoOp) opt.selected = true;
+        select.appendChild(opt);
+      });
+      select.addEventListener("change", () => guardar(false));
+      tdEstado.appendChild(select);
+
+      const tdAccion = document.createElement("td");
+      const btnEliminar = document.createElement("button");
+      btnEliminar.type = "button";
+      btnEliminar.className = "peligro";
+      btnEliminar.textContent = "X";
+      btnEliminar.addEventListener("click", () => {
+        fila.remove();
+        renumerarFilas();
+        guardar(false);
+      });
+      tdAccion.appendChild(btnEliminar);
+
+      fila.append(tdNum, tdNombre, tdMonto, tdEstado, tdAccion);
+      return fila;
+    }
+
+    function renumerarFilas() {
+      Array.from(tablaCuerpo.rows).forEach((fila, idx) => {
+        if (fila.children[0]) {
+          fila.children[0].textContent = String(idx + 1);
+        }
+      });
+    }
+
+    function manejarEnter(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        agregarRegistro();
+      }
+    }
+
+    function agregarRegistro() {
+      const nombreInput = document.getElementById("nombre");
+      const montoInput = document.getElementById("monto");
+      const nombre = nombreInput.value.trim();
+
+      if (!nombre) {
+        mostrarMensaje("Escribí un nombre o concepto para agregar.", "error");
+        nombreInput.focus();
+        return;
+      }
+
+      const monto = Number(montoInput.value) || 0;
+      const fila = construirFila(
+        { nombre, monto, estado: "Pendiente" },
+        tablaCuerpo.rows.length + 1
+      );
+
+      tablaCuerpo.appendChild(fila);
+      nombreInput.value = "";
+      montoInput.value = "0";
+      guardar(false);
+      mostrarMensaje("Registro agregado.", "exito");
+    }
+
+    function guardar(mostrarAviso = true) {
+      const mes = document.getElementById("mes").value;
+      const luz = Number(document.getElementById("luz").value) || 0;
+      const agua = Number(document.getElementById("agua").value) || 0;
+
+      const registros = Array.from(tablaCuerpo.rows).map((fila) => {
+        const c = fila.children;
+        const sel = c[3].querySelector("select");
+        return {
+          nombre: c[1].textContent,
+          monto: Number(c[2].dataset.monto) || 0,
+          estado: sel ? sel.value : "Pendiente"
+        };
+      });
+
+      localStorage.setItem(
+        "oficina_" + mes,
+        JSON.stringify({ luz, agua, registros })
+      );
+
+      actualizarResumen();
+      if (mostrarAviso) {
+        mostrarMensaje(`Datos de ${mes} guardados correctamente.`, "exito");
+      }
+    }
+
+    function cargarDatos() {
+      const mes = document.getElementById("mes").value;
+      let datos = null;
+      try {
+        datos = JSON.parse(localStorage.getItem("oficina_" + mes));
+      } catch {
+        datos = null;
+      }
+
+      tablaCuerpo.innerHTML = "";
+      mostrarMensaje("", "error");
+
+      if (!datos) {
+        document.getElementById("luz").value = 0;
+        document.getElementById("agua").value = 0;
+        actualizarResumen();
+        return;
+      }
+
+      document.getElementById("luz").value = datos.luz ?? 0;
+      document.getElementById("agua").value = datos.agua ?? 0;
+      (datos.registros || []).forEach((item, idx) => {
+        tablaCuerpo.appendChild(construirFila(item, idx + 1));
+      });
+
+      actualizarResumen();
+    }
+
+    function volverMenu() {
+      window.location.href = "menu.html";
+    }
+
+    window.addEventListener("load", () => {
+      cargarDatos();
+      const primerInput = document.getElementById("luz");
+      if (primerInput) primerInput.focus();
+    });
+  </script>
 </body>
 </html>
