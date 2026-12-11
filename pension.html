@@ -1,480 +1,824 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<title>Gestión de Pensión</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Pensión</title>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    body {
+      font-family: "Georgia", serif;
+      background: linear-gradient(135deg, #eef3f8 0%, #dce6f2 100%);
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px 16px 56px;
+      color: #2c3e50;
+    }
 
-<style>
-body {
-  font-family: Georgia;
-  background: linear-gradient(to bottom right, #eef3f8, #dce6f2);
-  margin: 0;
-}
+    .titulo {
+      text-align: center;
+      font-size: clamp(28px, 4.5vw, 38px);
+      margin: 0 0 24px;
+      color: #2c3e50;
+      font-weight: 600;
+    }
 
-.titulo {
-  text-align: center;
-  font-size: 38px;
-  padding: 20px;
-  color: #2c3e50;
-}
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: auto;
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 14px;
+      border: 1.5px solid #c9d6e3;
+      box-shadow: 0 12px 28px rgba(44, 62, 80, 0.08);
+    }
 
-.container {
-  width: 92%;
-  margin: auto;
-  background: #fff;
-  padding: 20px;
-  border-radius: 10px;
-  border: 2px solid #c9d6e3;
-}
+    .barra-superior {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e1e9f0;
+    }
 
-input, select {
-  padding: 6px;
-  margin: 5px;
-  border-radius: 5px;
-  border: 1px solid #b0c4d4;
-}
+    .grupo-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-button {
-  background: #4a6fa5;
-  color: white;
-  padding: 8px 14px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-}
+    label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #2c3e50;
+    }
 
-button:hover {
-  background: #3a5c8a;
-}
+    input, select {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1.5px solid #b0c4d4;
+      background: #f8fbff;
+      color: #1f2d3d;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 15px;
-}
+    input:focus, select:focus {
+      border-color: #4a6fa5;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.15);
+    }
 
-th {
-  background: #4a6fa5;
-  color: white;
-  padding: 10px;
-}
+    .servicios-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
 
-td {
-  border: 1px solid #d3dde6;
-  padding: 6px;
-  text-align: center;
-}
+    .campo {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
 
-.factura-box {
-  width: 320px;
-  background: white;
-  padding: 20px;
-  border-radius: 10px;
-}
-</style>
+    .campo input {
+      width: 100%;
+    }
+
+    .agregar-fila {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .agregar-fila .campo {
+      flex: 1 1 220px;
+    }
+
+    .acciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      background: #4a6fa5;
+      color: #ffffff;
+      padding: 9px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover {
+      background: #3a5c8a;
+      transform: translateY(-1px);
+      box-shadow: 0 5px 12px rgba(58, 92, 138, 0.2);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button.secundario {
+      background: #6c849d;
+    }
+
+    button.secundario:hover {
+      background: #556c84;
+    }
+
+    button.peligro {
+      background: #b84a4a;
+    }
+
+    button.peligro:hover {
+      background: #993838;
+    }
+
+    button.btn-sm {
+      padding: 5px 10px;
+      font-size: 13px;
+    }
+
+    .mensaje {
+      min-height: 20px;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .error { color: #c0392b; }
+    .exito { color: #1e8449; }
+
+    .tabla-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    th {
+      background: #4a6fa5;
+      color: #ffffff;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    td {
+      border: 1px solid #d3dde6;
+      padding: 8px;
+      text-align: center;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    tr:nth-child(even) td {
+      background: #f5f9fd;
+    }
+
+    .historial-box {
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 2px solid #dce6f2;
+    }
+
+    .historial-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .historial-header h3 {
+      margin: 0;
+      font-size: 22px;
+      color: #2c3e50;
+    }
+
+    .fila-pagado td {
+      background: #e6f4ea !important;
+      color: #1e5631;
+    }
+
+    .fila-pendiente td {
+      background: #fdecea !important;
+      color: #78281f;
+    }
+
+    /* FACTURA EXPORTABLE */
+    #factura {
+      display: none;
+      position: fixed;
+      left: -9999px;
+      top: 0;
+    }
+
+    .factura-box {
+      width: 340px;
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 12px;
+      border: 1.5px solid #c9d6e3;
+      color: #2c3e50;
+      font-family: "Georgia", serif;
+    }
+
+    .factura-box h3 {
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #dce6f2;
+      color: #4a6fa5;
+      text-align: center;
+    }
+
+    .factura-box p {
+      margin: 6px 0;
+      font-size: 14px;
+    }
+
+    .factura-box h4 {
+      margin: 14px 0 0;
+      padding-top: 10px;
+      border-top: 1.5px solid #c9d6e3;
+      font-size: 17px;
+      color: #2c3e50;
+    }
+  </style>
 </head>
-
 <body>
 
-<div class="titulo">Gestión de Pensión</div>
+  <h1 class="titulo">Gestión de Pensión</h1>
 
-<div class="container">
+  <div class="container">
+    <div class="barra-superior">
+      <div class="grupo-inline">
+        <label for="mes">Mes:</label>
+        <select id="mes" onchange="cargarDatos()">
+          <option value="enero">Enero</option>
+          <option value="febrero">Febrero</option>
+          <option value="marzo">Marzo</option>
+          <option value="abril">Abril</option>
+          <option value="mayo">Mayo</option>
+          <option value="junio">Junio</option>
+          <option value="julio">Julio</option>
+          <option value="agosto">Agosto</option>
+          <option value="septiembre">Septiembre</option>
+          <option value="octubre">Octubre</option>
+          <option value="noviembre">Noviembre</option>
+          <option value="diciembre">Diciembre</option>
+        </select>
+      </div>
 
-Mes:
-<select id="mes" onchange="cargarDatos()">
-<option value="enero">Enero</option>
-<option value="febrero">Febrero</option>
-<option value="marzo">Marzo</option>
-<option value="abril">Abril</option>
-<option value="mayo">Mayo</option>
-<option value="junio">Junio</option>
-<option value="julio">Julio</option>
-<option value="agosto">Agosto</option>
-<option value="septiembre">Septiembre</option>
-<option value="octubre">Octubre</option>
-<option value="noviembre">Noviembre</option>
-<option value="diciembre">Diciembre</option>
-</select>
+      <button type="button" class="secundario" onclick="volverMenu()">Volver al Menú</button>
+    </div>
 
-<br>
+    <div class="servicios-grid">
+      <div class="campo">
+        <label for="luz">Luz</label>
+        <input type="number" id="luz" min="0" step="any" value="0">
+      </div>
+      <div class="campo">
+        <label for="agua">Agua</label>
+        <input type="number" id="agua" min="0" step="any" value="0">
+      </div>
+      <div class="campo">
+        <label for="gas">Gas</label>
+        <input type="number" id="gas" min="0" step="any" value="0">
+      </div>
+      <div class="campo">
+        <label for="wifi">WiFi</label>
+        <input type="number" id="wifi" min="0" step="any" value="0">
+      </div>
+    </div>
 
-Luz: <input type="number" id="luz" value="0">
-Agua: <input type="number" id="agua" value="0">
-Gas: <input type="number" id="gas" value="0">
-WiFi: <input type="number" id="wifi" value="0">
-<br>
+    <div class="agregar-fila">
+      <div class="campo">
+        <label for="nombre">Agregar inquilino a la planilla</label>
+        <input type="text" id="nombre" placeholder="Escribí el nombre y presioná Enter" onkeydown="manejarEnterNombre(event)">
+      </div>
+      <button type="button" onclick="agregarInquilinoAPlanilla()">Agregar a la tabla</button>
+    </div>
 
-Nombre:
-<input type="text" id="nombre" onkeypress="crearFila(event)">
+    <div id="mensaje" class="mensaje"></div>
 
-<br>
+    <div class="acciones">
+      <button type="button" onclick="calcular()">Calcular</button>
+      <button type="button" onclick="guardarDatos()">Guardar</button>
+      <button type="button" class="secundario" onclick="verHistorial()">Historial</button>
+      <button type="button" class="peligro" onclick="limpiarDatos()">Limpiar mes</button>
+    </div>
 
-<button onclick="calcular()">Calcular</button>
-<button onclick="verHistorial()">Historial</button>
-<button onclick="guardarDatos()">Guardar</button>
-<button onclick="LimpiarDatos()">Limpiar</button>
-<button onclick="volverMenu()">Menú</button>
+    <div class="tabla-wrapper">
+      <table id="tabla">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nombre</th>
+            <th>Hab</th>
+            <th>Arriendo</th>
+            <th>Luz</th>
+            <th>Agua</th>
+            <th>Gas</th>
+            <th>WiFi</th>
+            <th>Total</th>
+            <th>Estado</th>
+            <th>X</th>
+            <th>Factura</th>
+          </tr>
+        </thead>
+        <tbody id="tablaCuerpo"></tbody>
+      </table>
+    </div>
 
-<br>
+    <div id="historial" class="historial-box" style="display: none;">
+      <div class="historial-header">
+        <h3>Historial anual</h3>
+        <div class="grupo-inline">
+          <label for="filtroHistorial">Filtro:</label>
+          <select id="filtroHistorial" onchange="verHistorial()">
+            <option value="todos">Todos</option>
+            <option value="deudores">Solo Deudores</option>
+          </select>
+          <button type="button" class="secundario btn-sm" onclick="cerrarHistorial()">Ocultar</button>
+        </div>
+      </div>
 
-Filtro:
-<select id="filtroHistorial" onchange="verHistorial()">
-<option value="todos">Todos</option>
-<option value="deudores">Solo Deudores</option>
-</select>
+      <div class="tabla-wrapper">
+        <table id="tablaHistorial"></table>
+      </div>
+    </div>
+  </div>
 
-<table id="tabla">
-<thead>
-<tr>
-<th>#</th><th>Nombre</th><th>Hab</th><th>Arriendo</th>
-<th>Luz</th>
-<th>Agua</th>
-<th>Gas</th>
-<th>WiFi</th>
-<th>Total</th>
-<th>Estado</th><th>X</th><th>Factura</th>
-</tr>
-</thead>
-<tbody id="tablaCuerpo"></tbody>
-</table>
+  <!-- CONTENEDOR OCULTO PARA GENERAR PNG -->
+  <div id="factura">
+    <div class="factura-box" id="facturaBox">
+      <h3 id="f_titulo">Factura</h3>
+      <p id="f_nombre"></p>
+      <p id="f_habitacion"></p>
+      <p id="f_arriendo"></p>
+      <p id="f_luz"></p>
+      <p id="f_agua"></p>
+      <p id="f_gas"></p>
+      <p id="f_wifi"></p>
+      <h4 id="f_total"></h4>
+    </div>
+  </div>
 
-<div id="historial" style="display:none;">
-<h3>Historial</h3>
-<table id="tablaHistorial"></table>
-</div>
-
-</div>
-
-<div id="factura" style="display:none;">
-<div class="factura-box">
-<h3>Factura</h3>
-<p id="f_nombre"></p>
-<p id="f_habitacion"></p>
-<p id="f_arriendo"></p>
-<p id="f_luz"></p>
-<p id="f_agua"></p>
-<p id="f_gas"></p>
-<p id="f_wifi"></p>
-<h4 id="f_total"></h4>
-</div>
-</div>
-
-<script>
-
-const nombreInput = document.getElementById("nombre");
-const tablaCuerpo = document.getElementById("tablaCuerpo");
-
-// LEE DIRECTAMENTE LOS INQUILINOS DESDE LA BASE DEL LOCALSTORAGE
-let inquilinos = JSON.parse(localStorage.getItem("inquilinos")) || {};
-
-// CREAR FILA
-function crearFila(e){
-if(e.key==="Enter"){
-e.preventDefault();
-
-let nombre = nombreInput.value.toLowerCase().trim();
-
-if(!inquilinos[nombre]){
-alert("No existe el inquilino " + nombre);
-return;
-}
-
-let d = inquilinos[nombre];
-let fila = tablaCuerpo.insertRow();
-
-// 🔥 ASIGNA CORRECTAMENTE LA CANTIDAD DE PERSONAS DESDE TU BASE DE DATOS
-fila.dataset.personas = parseInt(d.personas) || 1;
-
-let usaWifi = ["andres","leandro","julian"].includes(nombre);
-
-fila.innerHTML = `
-<td>${tablaCuerpo.rows.length}</td>
-<td>${nombre}</td>
-<td>${d.habitacion}</td>
-<td>${d.arriendo}</td>
-<td>-</td>
-<td>-</td>
-<td>-</td>
-<td>${usaWifi ? "0" : "-"}</td>
-<td>-</td>
-<td>
-<select onchange="guardarDatos()">
-<option>Pendiente</option>
-<option>Pagado</option>
-</select>
-</td>
-<td><button onclick="eliminarFila(this)">X</button></td>
-<td><button onclick="factura(this)">Ver</button></td>
-`;
-
-nombreInput.value="";
-guardarDatos();
-}
-}
-
-// CALCULAR
-function calcular(){
-    let filas = tablaCuerpo.rows;
-    let totalP = 0;
-
-    // Sumamos la cantidad de personas REALES de las filas en pantalla
-    for(let i=0; i<filas.length; i++){
-        totalP += parseInt(filas[i].dataset.personas) || 1;
-    }
-
-    if(totalP === 0) totalP = 1;
-
-    let luzU = Number(document.getElementById("luz").value) / totalP;
-    let aguaU = Number(document.getElementById("agua").value) / totalP;
-    let gasU = Number(document.getElementById("gas").value) / totalP;
-
-    // WIFI
-    let wifiTotal = Number(document.getElementById("wifi").value);
-
-    // Reparto fijo para el WiFi (4 partes totales)
-    let wifiPartes = {
-        "andres": 2,
-        "leandro": 1,
-        "julian": 1
+  <script>
+    const nombreInput = document.getElementById("nombre");
+    const tablaCuerpo = document.getElementById("tablaCuerpo");
+    const MESES = [
+      "enero", "febrero", "marzo", "abril", "mayo", "junio",
+      "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+    ];
+    const WIFI_PARTES = {
+      andres: 2,
+      leandro: 1,
+      julian: 1
     };
+    const TOTAL_PARTES_WIFI = 4;
 
-    let totalPartesWifi = 4;
-
-    for(let i=0; i<filas.length; i++){
-        let c = filas[i].children;
-
-        let nombre = c[1].innerText
-            .toLowerCase()
-            .trim()
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "");
-
-        let p = parseInt(filas[i].dataset.personas) || 1;
-        let wifiValor = 0;
-
-        if(wifiPartes[nombre]){
-            wifiValor = (wifiTotal / totalPartesWifi) * wifiPartes[nombre];
-        }
-
-        // Multiplicamos cada servicio unitario por la cantidad de personas (p) de esta fila
-        let total =
-            (parseFloat(c[3].innerText) || 0)
-            + (luzU * p)
-            + (aguaU * p)
-            + (gasU * p)
-            + wifiValor;
-
-        c[4].innerText = (luzU * p).toFixed(0);
-        c[5].innerText = (aguaU * p).toFixed(0);
-        c[6].innerText = (gasU * p).toFixed(0);
-
-        c[7].innerText = wifiValor > 0 ? wifiValor.toFixed(0) : "0";
-        c[8].innerText = total.toFixed(0);
+    function mostrarMensaje(texto, tipo = "error") {
+      const el = document.getElementById("mensaje");
+      el.textContent = texto;
+      el.className = `mensaje ${tipo}`;
     }
 
-    guardarDatos();
-}
+    function normalizarClave(texto) {
+      return String(texto || "")
+        .toLowerCase()
+        .trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
 
-// FACTURA
-function factura(btn){
-let c = btn.parentNode.parentNode.children;
+    function obtenerInquilinos() {
+      try {
+        return JSON.parse(localStorage.getItem("inquilinos")) || {};
+      } catch {
+        return {};
+      }
+    }
 
-f_nombre.innerText = c[1].innerText;
-f_habitacion.innerText = "Hab: " + c[2].innerText;
-f_arriendo.innerText = "Arriendo: $" + c[3].innerText;
-f_luz.innerText = "Luz: $" + c[4].innerText;
-f_agua.innerText = "Agua: $" + c[5].innerText;
-f_gas.innerText = "Gas: $" + c[6].innerText;
-f_wifi.innerText = "WiFi: $" + c[7].innerText;
-f_total.innerText = "TOTAL: $" + c[8].innerText;
+    function construirFila(datosFila, indice) {
+      const fila = document.createElement("tr");
+      const personas = parseInt(datosFila.personas, 10) || 1;
+      fila.dataset.personas = String(personas);
 
-let box = document.querySelector(".factura-box");
+      const valores = [
+        String(indice),
+        datosFila.nombre,
+        datosFila.habitacion ?? "-",
+        datosFila.arriendo ?? 0,
+        datosFila.luz ?? "-",
+        datosFila.agua ?? "-",
+        datosFila.gas ?? "-",
+        datosFila.wifi ?? "-",
+        datosFila.total ?? "-"
+      ];
 
-document.getElementById("factura").style.display="block";
+      valores.forEach((val) => {
+        const td = document.createElement("td");
+        td.textContent = String(val);
+        fila.appendChild(td);
+      });
 
-setTimeout(()=>{
-html2canvas(box,{scale:2}).then(canvas=>{
-let link=document.createElement("a");
-link.download="factura.png";
-link.href=canvas.toDataURL();
-link.click();
-document.getElementById("factura").style.display="none";
-});
-},100);
-}
+      // Estado
+      const tdEstado = document.createElement("td");
+      const select = document.createElement("select");
+      ["Pendiente", "Pagado"].forEach((estadoOp) => {
+        const opt = document.createElement("option");
+        opt.value = estadoOp;
+        opt.textContent = estadoOp;
+        if (datosFila.estado === estadoOp) opt.selected = true;
+        select.appendChild(opt);
+      });
+      select.addEventListener("change", () => guardarDatos(false));
+      tdEstado.appendChild(select);
+      fila.appendChild(tdEstado);
 
-// ELIMINAR
-function eliminarFila(btn){
-btn.parentNode.parentNode.remove();
-guardarDatos();
-}
+      // Eliminar fila
+      const tdEliminar = document.createElement("td");
+      const btnEliminar = document.createElement("button");
+      btnEliminar.type = "button";
+      btnEliminar.className = "peligro btn-sm";
+      btnEliminar.textContent = "X";
+      btnEliminar.addEventListener("click", () => {
+        fila.remove();
+        renumerarFilas();
+        guardarDatos(false);
+      });
+      tdEliminar.appendChild(btnEliminar);
+      fila.appendChild(tdEliminar);
 
-// GUARDAR
-function guardarDatos(){
-let mes = document.getElementById("mes").value;
-let filas = tablaCuerpo.rows;
-let data=[];
+      // Factura
+      const tdFactura = document.createElement("td");
+      const btnFactura = document.createElement("button");
+      btnFactura.type = "button";
+      btnFactura.className = "btn-sm";
+      btnFactura.textContent = "Ver";
+      btnFactura.addEventListener("click", () => generarFactura(fila));
+      tdFactura.appendChild(btnFactura);
+      fila.appendChild(tdFactura);
 
-for(let i=0; i<filas.length; i++){
-let c=filas[i].children;
+      return fila;
+    }
 
-data.push({
-nombre:c[1].innerText,
-habitacion:c[2].innerText,
-arriendo:c[3].innerText,
-luz:c[4].innerText,
-agua:c[5].innerText,
-gas:c[6].innerText,
-wifi:c[7].innerText,
-total:c[8].innerText,
-estado:c[9].querySelector("select").value,
-personas: parseInt(filas[i].dataset.personas) || 1
-});
-}
+    function renumerarFilas() {
+      Array.from(tablaCuerpo.rows).forEach((fila, idx) => {
+        if (fila.children[0]) {
+          fila.children[0].textContent = String(idx + 1);
+        }
+      });
+    }
 
-localStorage.setItem("pension_"+mes, JSON.stringify({
-filas:data,
-luz:document.getElementById("luz").value,
-agua:document.getElementById("agua").value,
-gas:document.getElementById("gas").value,
-wifi:document.getElementById("wifi").value
-}));
-}
+    function manejarEnterNombre(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        agregarInquilinoAPlanilla();
+      }
+    }
 
-// CARGAR
-function cargarDatos(){
-let mes = document.getElementById("mes").value;
-let datos=JSON.parse(localStorage.getItem("pension_"+mes));
+    function agregarInquilinoAPlanilla() {
+      const claveBuscada = normalizarClave(nombreInput.value);
+      if (!claveBuscada) {
+        mostrarMensaje("Escribí el nombre de un inquilino registrado.", "error");
+        return;
+      }
 
-tablaCuerpo.innerHTML = ""; 
+      const inquilinos = obtenerInquilinos();
+      let encontrado = null;
 
-if(!datos) {
-    document.getElementById("luz").value = 0;
-    document.getElementById("agua").value = 0;
-    document.getElementById("gas").value = 0;
-    document.getElementById("wifi").value = 0;
-    return;
-}
+      for (const [clave, info] of Object.entries(inquilinos)) {
+        if (normalizarClave(clave) === claveBuscada || normalizarClave(info.nombre) === claveBuscada) {
+          encontrado = { clave, info };
+          break;
+        }
+      }
 
-document.getElementById("luz").value=datos.luz || 0;
-document.getElementById("agua").value=datos.agua || 0;
-document.getElementById("gas").value=datos.gas || 0;
-document.getElementById("wifi").value = datos.wifi || 0;
+      if (!encontrado) {
+        mostrarMensaje(`No existe el inquilino "${nombreInput.value.trim()}". Revisá la sección Inquilinos.`, "error");
+        return;
+      }
 
-datos.filas.forEach((f,i)=>{
-let fila=tablaCuerpo.insertRow();
+      const nombreVisible = encontrado.info.nombre || encontrado.clave;
+      const usaWifi = Boolean(WIFI_PARTES[normalizarClave(nombreVisible)]);
 
-// 🔥 AQUÍ ESTABA EL ERROR: Ahora al cargar los datos del mes, le vuelve a inyectar a la fila las personas que le corresponden
-fila.dataset.personas = parseInt(f.personas) || 1;
+      const fila = construirFila(
+        {
+          nombre: nombreVisible,
+          habitacion: encontrado.info.habitacion || "-",
+          arriendo: Number(encontrado.info.arriendo) || 0,
+          luz: "-",
+          agua: "-",
+          gas: "-",
+          wifi: usaWifi ? "0" : "-",
+          total: "-",
+          estado: "Pendiente",
+          personas: parseInt(encontrado.info.personas, 10) || 1
+        },
+        tablaCuerpo.rows.length + 1
+      );
 
-fila.innerHTML=`
-<td>${i+1}</td>
-<td>${f.nombre}</td>
-<td>${f.habitacion}</td>
-<td>${f.arriendo}</td>
-<td>${f.luz}</td>
-<td>${f.agua}</td>
-<td>${f.gas}</td>
-<td>${f.wifi || 0}</td>
-<td>${f.total}</td>
-<td>
-<select onchange="guardarDatos()">
-<option ${f.estado==="Pendiente"?"selected":""}>Pendiente</option>
-<option ${f.estado==="Pagado"?"selected":""}>Pagado</option>
-</select>
-</td>
-<td><button onclick="eliminarFila(this)">X</button></td>
-<td><button onclick="factura(this)">Ver</button></td>
-`;
-});
-}
+      tablaCuerpo.appendChild(fila);
+      nombreInput.value = "";
+      mostrarMensaje(`Se agregó a ${nombreVisible} a la planilla de ${document.getElementById("mes").value}.`, "exito");
+      guardarDatos(false);
+    }
 
-// HISTORIAL
-function verHistorial(){
-let filtro = document.getElementById("filtroHistorial").value;
-let meses=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-let tablaHist = document.getElementById("tablaHistorial");
+    function calcular() {
+      const filas = Array.from(tablaCuerpo.rows);
+      if (filas.length === 0) {
+        mostrarMensaje("Agregá al menos un inquilino antes de calcular.", "error");
+        return;
+      }
 
-tablaHist.innerHTML = `
-<tr>
-<th>Inquilino</th>
-<th>Mes</th>
-<th>Total</th>
-<th>Estado</th>
-<th>Acción</th>
-</tr>
-`;
+      let totalPersonas = 0;
+      filas.forEach((fila) => {
+        totalPersonas += parseInt(fila.dataset.personas, 10) || 1;
+      });
+      if (totalPersonas === 0) totalPersonas = 1;
 
-meses.forEach(m=>{
-let datos = JSON.parse(localStorage.getItem("pension_"+m));
-if(!datos) return;
+      const luzTotal = Number(document.getElementById("luz").value) || 0;
+      const aguaTotal = Number(document.getElementById("agua").value) || 0;
+      const gasTotal = Number(document.getElementById("gas").value) || 0;
+      const wifiTotal = Number(document.getElementById("wifi").value) || 0;
 
-datos.filas.forEach((f, index)=>{
-if(filtro==="deudores" && f.estado==="Pagado") return;
+      const luzUnit = luzTotal / totalPersonas;
+      const aguaUnit = aguaTotal / totalPersonas;
+      const gasUnit = gasTotal / totalPersonas;
 
-let fila = tablaHist.insertRow();
-fila.style.background = f.estado==="Pagado" ? "#d4edda" : "#f8d7da";
+      filas.forEach((fila) => {
+        const celdas = fila.children;
+        const claveNombre = normalizarClave(celdas[1].textContent);
+        const p = parseInt(fila.dataset.personas, 10) || 1;
+        const partesWifi = WIFI_PARTES[claveNombre] || 0;
+        const wifiValor = partesWifi > 0 ? (wifiTotal / TOTAL_PARTES_WIFI) * partesWifi : 0;
 
-fila.innerHTML = `
-<td>${f.nombre}</td>
-<td>${m}</td>
-<td>$${f.total}</td>
-<td>${f.estado}</td>
-<td>
-${f.estado==="Pendiente"
-? `<button onclick="marcarPagado('${m}',${index})">✔</button>`
-: "✔"}
-</td>
-`;
-});
-});
+        const arriendo = parseFloat(celdas[3].textContent) || 0;
+        const luzFila = luzUnit * p;
+        const aguaFila = aguaUnit * p;
+        const gasFila = gasUnit * p;
+        const totalFila = arriendo + luzFila + aguaFila + gasFila + wifiValor;
 
-document.getElementById("historial").style.display = "block";
-}
+        celdas[4].textContent = luzFila.toFixed(0);
+        celdas[5].textContent = aguaFila.toFixed(0);
+        celdas[6].textContent = gasFila.toFixed(0);
+        celdas[7].textContent = wifiValor > 0 ? wifiValor.toFixed(0) : "0";
+        celdas[8].textContent = totalFila.toFixed(0);
+      });
 
-// MARCAR PAGADO
-function marcarPagado(mes, index){
-let datos = JSON.parse(localStorage.getItem("pension_"+mes));
-datos.filas[index].estado="Pagado";
-localStorage.setItem("pension_"+mes, JSON.stringify(datos));
-verHistorial();
-cargarDatos();
-}
+      guardarDatos(false);
+      mostrarMensaje("Cálculo actualizado y guardado.", "exito");
+    }
 
-// LIMPIAR
-function LimpiarDatos(){
-if(confirm("¿Seguro?")){
-localStorage.removeItem("pension_"+document.getElementById("mes").value);
-cargarDatos();
-}
-}
+    function generarFactura(fila) {
+      if (typeof html2canvas !== "function") {
+        mostrarMensaje("No se pudo cargar el generador de imagen (html2canvas).", "error");
+        return;
+      }
 
-// VOLVER
-function volverMenu(){
-window.location.href="menu.html";
-}
+      const c = fila.children;
+      const mesTexto = document.getElementById("mes").value;
 
-// INICIO
-// Nos aseguramos de volver a pedir los inquilinos actualizados antes de cargar
-inquilinos = JSON.parse(localStorage.getItem("inquilinos")) || {};
-cargarDatos();
+      document.getElementById("f_titulo").textContent = `Factura - ${mesTexto.charAt(0).toUpperCase() + mesTexto.slice(1)}`;
+      document.getElementById("f_nombre").textContent = `Inquilino: ${c[1].textContent}`;
+      document.getElementById("f_habitacion").textContent = `Habitación: ${c[2].textContent}`;
+      document.getElementById("f_arriendo").textContent = `Arriendo: $${c[3].textContent}`;
+      document.getElementById("f_luz").textContent = `Luz: $${c[4].textContent}`;
+      document.getElementById("f_agua").textContent = `Agua: $${c[5].textContent}`;
+      document.getElementById("f_gas").textContent = `Gas: $${c[6].textContent}`;
+      document.getElementById("f_wifi").textContent = `WiFi: $${c[7].textContent}`;
+      document.getElementById("f_total").textContent = `TOTAL: $${c[8].textContent}`;
 
-</script>
-<script>
-// 🔥 SOLUCIÓN REAL DE FOCO PARA ELECTRON
-function recuperarFoco() {
-  let input = document.querySelector("input:focus");
-  if (!input) {
-    let primero = document.querySelector("input, select");
-    if (primero) primero.focus();
-  }
-}
-document.addEventListener("click", () => { setTimeout(recuperarFoco, 10); });
-document.addEventListener("change", () => { setTimeout(recuperarFoco, 10); });
-window.addEventListener("focus", recuperarFoco);
-window.addEventListener("load", recuperarFoco);
-</script>
+      const contenedorOculto = document.getElementById("factura");
+      const box = document.getElementById("facturaBox");
+      contenedorOculto.style.display = "block";
+
+      setTimeout(() => {
+        html2canvas(box, { scale: 2, backgroundColor: "#ffffff" })
+          .then((canvas) => {
+            const link = document.createElement("a");
+            const nombreArchivo = normalizarClave(c[1].textContent).replace(/\s+/g, "_") || "inquilino";
+            link.download = `factura_${nombreArchivo}_${mesTexto}.png`;
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+          })
+          .finally(() => {
+            contenedorOculto.style.display = "none";
+          });
+      }, 120);
+    }
+
+    function guardarDatos(mostrarAviso = true) {
+      const mes = document.getElementById("mes").value;
+      const filas = Array.from(tablaCuerpo.rows);
+
+      const data = filas.map((fila) => {
+        const c = fila.children;
+        const sel = c[9].querySelector("select");
+        return {
+          nombre: c[1].textContent,
+          habitacion: c[2].textContent,
+          arriendo: c[3].textContent,
+          luz: c[4].textContent,
+          agua: c[5].textContent,
+          gas: c[6].textContent,
+          wifi: c[7].textContent,
+          total: c[8].textContent,
+          estado: sel ? sel.value : "Pendiente",
+          personas: parseInt(fila.dataset.personas, 10) || 1
+        };
+      });
+
+      localStorage.setItem(
+        "pension_" + mes,
+        JSON.stringify({
+          filas: data,
+          luz: document.getElementById("luz").value,
+          agua: document.getElementById("agua").value,
+          gas: document.getElementById("gas").value,
+          wifi: document.getElementById("wifi").value
+        })
+      );
+
+      if (mostrarAviso) {
+        mostrarMensaje(`Datos de ${mes} guardados.`, "exito");
+      }
+    }
+
+    function cargarDatos() {
+      const mes = document.getElementById("mes").value;
+      let datos = null;
+      try {
+        datos = JSON.parse(localStorage.getItem("pension_" + mes));
+      } catch {
+        datos = null;
+      }
+
+      tablaCuerpo.innerHTML = "";
+
+      if (!datos) {
+        document.getElementById("luz").value = 0;
+        document.getElementById("agua").value = 0;
+        document.getElementById("gas").value = 0;
+        document.getElementById("wifi").value = 0;
+        return;
+      }
+
+      document.getElementById("luz").value = datos.luz ?? 0;
+      document.getElementById("agua").value = datos.agua ?? 0;
+      document.getElementById("gas").value = datos.gas ?? 0;
+      document.getElementById("wifi").value = datos.wifi ?? 0;
+
+      (datos.filas || []).forEach((f, idx) => {
+        tablaCuerpo.appendChild(construirFila(f, idx + 1));
+      });
+    }
+
+    function verHistorial() {
+      const filtro = document.getElementById("filtroHistorial").value;
+      const tablaHist = document.getElementById("tablaHistorial");
+      tablaHist.innerHTML = "";
+
+      const thead = document.createElement("thead");
+      const trHead = document.createElement("tr");
+      ["Inquilino", "Mes", "Total", "Estado", "Acción"].forEach((tituloCol) => {
+        const th = document.createElement("th");
+        th.textContent = tituloCol;
+        trHead.appendChild(th);
+      });
+      thead.appendChild(trHead);
+      tablaHist.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      let hayRegistros = false;
+
+      MESES.forEach((m) => {
+        let datos = null;
+        try {
+          datos = JSON.parse(localStorage.getItem("pension_" + m));
+        } catch {
+          datos = null;
+        }
+        if (!datos || !Array.isArray(datos.filas)) return;
+
+        datos.filas.forEach((f, index) => {
+          if (filtro === "deudores" && f.estado === "Pagado") return;
+          hayRegistros = true;
+
+          const fila = document.createElement("tr");
+          fila.className = f.estado === "Pagado" ? "fila-pagado" : "fila-pendiente";
+
+          const tdNombre = document.createElement("td");
+          tdNombre.textContent = f.nombre;
+
+          const tdMes = document.createElement("td");
+          tdMes.textContent = m.charAt(0).toUpperCase() + m.slice(1);
+
+          const tdTotal = document.createElement("td");
+          tdTotal.textContent = `$${f.total}`;
+
+          const tdEstado = document.createElement("td");
+          tdEstado.textContent = f.estado;
+
+          const tdAccion = document.createElement("td");
+          if (f.estado === "Pendiente") {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn-sm";
+            btn.textContent = "✔";
+            btn.title = "Marcar como pagado";
+            btn.addEventListener("click", () => marcarPagado(m, index));
+            tdAccion.appendChild(btn);
+          } else {
+            tdAccion.textContent = "✔";
+          }
+
+          fila.append(tdNombre, tdMes, tdTotal, tdEstado, tdAccion);
+          tbody.appendChild(fila);
+        });
+      });
+
+      if (!hayRegistros) {
+        const trVacio = document.createElement("tr");
+        const tdVacio = document.createElement("td");
+        tdVacio.colSpan = 5;
+        tdVacio.textContent = "No hay registros para mostrar con este filtro.";
+        trVacio.appendChild(tdVacio);
+        tbody.appendChild(trVacio);
+      }
+
+      tablaHist.appendChild(tbody);
+      document.getElementById("historial").style.display = "block";
+    }
+
+    function cerrarHistorial() {
+      document.getElementById("historial").style.display = "none";
+    }
+
+    function marcarPagado(mes, index) {
+      let datos = null;
+      try {
+        datos = JSON.parse(localStorage.getItem("pension_" + mes));
+      } catch {
+        datos = null;
+      }
+      if (!datos || !datos.filas || !datos.filas[index]) return;
+
+      datos.filas[index].estado = "Pagado";
+      localStorage.setItem("pension_" + mes, JSON.stringify(datos));
+      verHistorial();
+      if (document.getElementById("mes").value === mes) {
+        cargarDatos();
+      }
+    }
+
+    function limpiarDatos() {
+      const mesActual = document.getElementById("mes").value;
+      if (confirm(`¿Seguro que querés borrar todos los datos guardados de ${mesActual}?`)) {
+        localStorage.removeItem("pension_" + mesActual);
+        cargarDatos();
+        mostrarMensaje(`Datos de ${mesActual} limpiados.`, "exito");
+      }
+    }
+
+    function volverMenu() {
+      window.location.href = "menu.html";
+    }
+
+    window.addEventListener("load", () => {
+      cargarDatos();
+      const primerInput = document.getElementById("luz");
+      if (primerInput) primerInput.focus();
+    });
+  </script>
 </body>
 </html>
