@@ -1,220 +1,302 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<title>Acceso</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
-<style>
-body {
-  font-family: "Georgia", serif;
-  background: linear-gradient(to bottom right, #eef3f8, #dce6f2);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  margin: 0;
-}
+    body {
+      font-family: "Georgia", serif;
+      background: linear-gradient(135deg, #eef3f8 0%, #dce6f2 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+      color: #2c3e50;
+    }
 
-/* CAJA */
-.box {
-  background: #ffffff;
-  padding: 30px;
-  border-radius: 12px;
-  border: 2px solid #c9d6e3;
-  width: 320px;
-  text-align: center;
-  box-shadow: 0 15px 30px rgba(0,0,0,0.08);
-  animation: aparecer 0.8s ease;
-}
+    .box {
+      background: #ffffff;
+      padding: 32px 28px;
+      border-radius: 14px;
+      border: 1.5px solid #c9d6e3;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      box-shadow: 0 15px 35px rgba(44, 62, 80, 0.1);
+      animation: aparecer 0.55s ease;
+    }
 
-/* TITULO */
-h2 {
-  color: #2c3e50;
-  margin-bottom: 15px;
-}
+    h2 {
+      color: #2c3e50;
+      margin: 0 0 20px;
+      font-size: 24px;
+      font-weight: 600;
+    }
 
-/* INPUTS */
-input {
-  display: block;
-  margin: 10px auto;
-  padding: 8px;
-  width: 90%;
-  border: 1px solid #b0c4d4;
-  border-radius: 6px;
-  background: #f8fbff;
-}
+    .form-view {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
 
-/* BOTON */
-button {
-  background: #4a6fa5;
-  color: white;
-  padding: 10px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  margin-top: 10px;
-  width: 95%;
-  transition: 0.3s;
-}
+    input {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 10px 12px;
+      width: 100%;
+      border: 1.5px solid #b0c4d4;
+      border-radius: 8px;
+      background: #f8fbff;
+      color: #1f2d3d;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
 
-button:hover {
-  background: #3a5c8a;
-  transform: translateY(-2px);
-}
+    input:focus {
+      border-color: #4a6fa5;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.15);
+    }
 
-/* LINK */
-.link {
-  margin-top: 10px;
-  cursor: pointer;
-  color: #4a6fa5;
-  text-decoration: underline;
-  font-size: 14px;
-}
+    button {
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      background: #4a6fa5;
+      color: #ffffff;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 4px;
+      width: 100%;
+      transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
 
-/* ERROR */
-.error {
-  color: red;
-  font-size: 13px;
-  margin-top: 5px;
-}
+    button:hover {
+      background: #3a5c8a;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(58, 92, 138, 0.22);
+    }
 
-/* ANIMACION */
-@keyframes aparecer {
-  from {
-    opacity: 0;
-    transform: translateY(40px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-</style>
+    button:active {
+      transform: translateY(0);
+    }
+
+    .link {
+      margin-top: 6px;
+      cursor: pointer;
+      color: #4a6fa5;
+      text-decoration: underline;
+      font-size: 14px;
+      user-select: none;
+      transition: color 0.2s ease;
+    }
+
+    .link:hover {
+      color: #2c3e50;
+    }
+
+    .mensaje {
+      min-height: 18px;
+      font-size: 13px;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .error {
+      color: #c0392b;
+    }
+
+    .exito {
+      color: #1e8449;
+    }
+
+    @keyframes aparecer {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
 </head>
-
 <body>
 
-<div class="box">
+  <div class="box">
+    <h2 id="titulo">Iniciar Sesión</h2>
 
-  <h2 id="titulo">Iniciar Sesión</h2>
+    <!-- LOGIN -->
+    <div id="loginBox" class="form-view">
+      <input type="text" id="loginUser" placeholder="Usuario" autocomplete="username" oninput="limpiarMensajes()">
+      <input type="password" id="loginPass" placeholder="Contraseña" autocomplete="current-password" oninput="limpiarMensajes()">
 
-  <!-- LOGIN -->
-  <div id="loginBox">
-    <input type="text" id="loginUser" placeholder="Usuario" oninput="limpiarError()">
-    <input type="password" id="loginPass" placeholder="Contraseña" oninput="limpiarError()">
-    
-    <div id="error" class="error"></div>
+      <div id="loginMsg" class="mensaje error"></div>
 
-    <button onclick="login()">Entrar</button>
-    <div class="link" onclick="mostrarRegistro()">Crear cuenta</div>
+      <button type="button" onclick="login()">Entrar</button>
+      <div class="link" onclick="mostrarRegistro()">Crear cuenta</div>
+    </div>
+
+    <!-- REGISTRO -->
+    <div id="registerBox" class="form-view" style="display: none;">
+      <input type="text" id="regUser" placeholder="Usuario" autocomplete="username" oninput="limpiarMensajes()">
+      <input type="password" id="regPass" placeholder="Contraseña" autocomplete="new-password" oninput="limpiarMensajes()">
+
+      <div id="regMsg" class="mensaje error"></div>
+
+      <button type="button" onclick="registrar()">Registrarse</button>
+      <div class="link" onclick="mostrarLogin()">Ya tengo cuenta</div>
+    </div>
   </div>
 
-  <!-- REGISTRO -->
-  <div id="registerBox" style="display:none;">
-    <input type="text" id="regUser" placeholder="Usuario">
-    <input type="password" id="regPass" placeholder="Contraseña">
-    
-    <button onclick="registrar()">Registrarse</button>
-    <div class="link" onclick="mostrarLogin()">Ya tengo cuenta</div>
-  </div>
+  <script>
+    function setMensaje(id, texto, tipo = "error") {
+      const el = document.getElementById(id);
+      el.textContent = texto;
+      el.className = `mensaje ${tipo}`;
+    }
 
-</div>
+    function limpiarMensajes() {
+      setMensaje("loginMsg", "", "error");
+      setMensaje("regMsg", "", "error");
+    }
 
-<script>
+    function enfocarPrimero(contenedorId) {
+      const primerInput = document.querySelector(`#${contenedorId} input`);
+      if (primerInput) {
+        setTimeout(() => primerInput.focus(), 30);
+      }
+    }
 
-// CAMBIAR VISTAS
-function mostrarRegistro(){
-  document.getElementById("loginBox").style.display = "none";
-  document.getElementById("registerBox").style.display = "block";
-  document.getElementById("titulo").innerText = "Registro";
-}
+    function mostrarRegistro() {
+      limpiarMensajes();
+      document.getElementById("loginBox").style.display = "none";
+      document.getElementById("registerBox").style.display = "flex";
+      document.getElementById("titulo").textContent = "Registro";
+      enfocarPrimero("registerBox");
+    }
 
-function mostrarLogin(){
-  document.getElementById("loginBox").style.display = "block";
-  document.getElementById("registerBox").style.display = "none";
-  document.getElementById("titulo").innerText = "Iniciar Sesión";
-}
+    function mostrarLogin() {
+      limpiarMensajes();
+      document.getElementById("registerBox").style.display = "none";
+      document.getElementById("loginBox").style.display = "flex";
+      document.getElementById("titulo").textContent = "Iniciar Sesión";
+      enfocarPrimero("loginBox");
+    }
 
-// REGISTRAR
-function registrar(){
-  let user = document.getElementById("regUser").value.trim();
-  let pass = document.getElementById("regPass").value.trim();
+    async function hashPassword(password) {
+      if (window.crypto && window.crypto.subtle) {
+        const data = new TextEncoder().encode(password);
+        const hashBuffer = await window.crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(hashBuffer))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+      }
+      return password;
+    }
 
-  if(user === "" || pass === ""){
-    alert("Completar datos");
-    return;
-  }
+    function obtenerUsuarios() {
+      try {
+        return JSON.parse(localStorage.getItem("usuarios")) || {};
+      } catch {
+        return {};
+      }
+    }
 
-  let usuarios = JSON.parse(localStorage.getItem("usuarios")) || {};
+    async function registrar() {
+      const regUserInput = document.getElementById("regUser");
+      const regPassInput = document.getElementById("regPass");
+      const user = regUserInput.value.trim();
+      const pass = regPassInput.value.trim();
 
-  if(usuarios[user]){
-    alert("Usuario ya existe");
-    return;
-  }
+      if (!user || !pass) {
+        setMensaje("regMsg", "Completá usuario y contraseña.", "error");
+        return;
+      }
 
-  usuarios[user] = pass;
+      const usuarios = obtenerUsuarios();
 
-  localStorage.setItem("usuarios", JSON.stringify(usuarios));
+      if (Object.prototype.hasOwnProperty.call(usuarios, user)) {
+        setMensaje("regMsg", "Ese usuario ya existe.", "error");
+        regUserInput.focus();
+        return;
+      }
 
-  alert("Usuario registrado");
-  mostrarLogin();
-}
+      usuarios[user] = await hashPassword(pass);
+      localStorage.setItem("usuarios", JSON.stringify(usuarios));
 
-// LOGIN
-function login(){
-  let userInput = document.getElementById("loginUser");
-  let passInput = document.getElementById("loginPass");
-  let error = document.getElementById("error");
+      regUserInput.value = "";
+      regPassInput.value = "";
+      mostrarLogin();
+      setMensaje("loginMsg", "Cuenta creada. Ya podés iniciar sesión.", "exito");
+    }
 
-  let user = userInput.value.trim();
-  let pass = passInput.value.trim();
+    async function login() {
+      const userInput = document.getElementById("loginUser");
+      const passInput = document.getElementById("loginPass");
+      const user = userInput.value.trim();
+      const pass = passInput.value.trim();
 
-  let usuarios = JSON.parse(localStorage.getItem("usuarios")) || {};
+      if (!user || !pass) {
+        setMensaje("loginMsg", "Ingresá tu usuario y contraseña.", "error");
+        return;
+      }
 
-  if(usuarios[user] && usuarios[user] === pass){
-    localStorage.setItem("usuarioActivo", user);
-    window.location.href = "menu.html";
-  } else {
-    error.innerText = "Usuario o contraseña incorrectos";
-    passInput.value = "";
-    passInput.focus();
-  }
-}
+      const usuarios = obtenerUsuarios();
+      const guardado = usuarios[user];
+      const passHasheada = await hashPassword(pass);
 
-// LIMPIAR ERROR
-function limpiarError(){
-  document.getElementById("error").innerText = "";
-}
+      const coincide = guardado && (guardado === passHasheada || guardado === pass);
 
-</script>
-<script>
-// 🔥 SOLUCIÓN REAL DE FOCO PARA ELECTRON
+      if (coincide) {
+        // Si estaba guardado en texto plano de antes, lo actualizamos a hash
+        if (guardado === pass) {
+          usuarios[user] = passHasheada;
+          localStorage.setItem("usuarios", JSON.stringify(usuarios));
+        }
+        localStorage.setItem("usuarioActivo", user);
+        window.location.href = "menu.html";
+      } else {
+        setMensaje("loginMsg", "Usuario o contraseña incorrectos.", "error");
+        passInput.value = "";
+        passInput.focus();
+      }
+    }
 
-function recuperarFoco() {
-  let input = document.querySelector("input:focus");
+    // Permitir enviar con Enter dentro de cada formulario
+    document.getElementById("loginBox").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        login();
+      }
+    });
 
-  if (!input) {
-    let primero = document.querySelector("input, select");
-    if (primero) primero.focus();
-  }
-}
+    document.getElementById("registerBox").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        registrar();
+      }
+    });
 
-// cuando hacés click en cualquier lado
-document.addEventListener("click", () => {
-  setTimeout(recuperarFoco, 10);
-});
-
-// cuando cambia algo
-document.addEventListener("change", () => {
-  setTimeout(recuperarFoco, 10);
-});
-
-// cuando la ventana vuelve
-window.addEventListener("focus", recuperarFoco);
-
-// al cargar
-window.addEventListener("load", recuperarFoco);
-</script>
-</script>
+    // Foco inicial seguro (útil también en Electron al cargar o volver a la ventana)
+    window.addEventListener("load", () => enfocarPrimero("loginBox"));
+    window.addEventListener("focus", () => {
+      const activo = document.activeElement;
+      if (!activo || activo.tagName === "BODY") {
+        const esRegistro = document.getElementById("registerBox").style.display !== "none";
+        enfocarPrimero(esRegistro ? "registerBox" : "loginBox");
+      }
+    });
+  </script>
 </body>
 </html>
