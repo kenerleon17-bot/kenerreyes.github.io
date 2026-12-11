@@ -1,175 +1,187 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<title>Panel Principal</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Principal</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
-<style>
-body {
-  font-family: "Georgia", serif;
-  background: linear-gradient(to bottom right, #eef3f8, #dce6f2);
-  margin: 0;
-  text-align: center;
-}
+    body {
+      font-family: "Georgia", serif;
+      background: linear-gradient(135deg, #eef3f8 0%, #dce6f2 100%);
+      margin: 0;
+      min-height: 100vh;
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #2c3e50;
+    }
 
-/* TÍTULO */
-h1 {
-  margin-top: 60px;
-  font-size: 40px;
-  color: #2c3e50;
-  animation: aparecer 1s ease;
-}
+    .header {
+      margin-bottom: 44px;
+      animation: aparecer 0.6s ease;
+    }
 
-/* CONTENEDOR */
-.menu {
-  margin-top: 80px;
-  display: flex;
-  justify-content: center;
-  gap: 30px;
-  flex-wrap: wrap;
-}
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(30px, 5vw, 42px);
+      color: #2c3e50;
+      font-weight: 600;
+    }
 
-/* BOTONES */
-.card {
-  background: #ffffff;
-  border: 2px solid #c9d6e3;
-  padding: 30px;
-  width: 220px;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  animation: subir 0.8s ease;
-}
+    .subtitulo {
+      margin: 0;
+      font-size: 15px;
+      color: #5c6f82;
+    }
 
-.card:hover {
-  transform: translateY(-10px) scale(1.03);
-  background: #f5f9fd;
-  box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-}
+    .menu {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 24px;
+      width: 100%;
+      max-width: 760px;
+    }
 
-/* TEXTO BOTÓN */
-.card h2 {
-  color: #4a6fa5;
-  margin-bottom: 10px;
-}
+    .card {
+      background: #ffffff;
+      border: 1.5px solid #c9d6e3;
+      padding: 28px 22px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(44, 62, 80, 0.06);
+      transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      animation: subir 0.65s ease both;
+    }
 
-.card p {
-  color: #5c6f82;
-  font-size: 14px;
-}
+    .card:hover,
+    .card:focus-visible {
+      transform: translateY(-6px);
+      background: #f5f9fd;
+      border-color: #8faec9;
+      box-shadow: 0 14px 26px rgba(44, 62, 80, 0.12);
+      outline: none;
+    }
 
-/* BOTÓN CERRAR SESIÓN */
-.logout {
-  margin-top: 60px;
-}
+    .card:active {
+      transform: translateY(-2px);
+    }
 
-.logout button {
-  background: #4a6fa5;
-  color: white;
-  padding: 10px 20px;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-}
+    .card h2 {
+      margin: 0;
+      font-size: 22px;
+      color: #4a6fa5;
+      font-weight: 600;
+    }
 
-.logout button:hover {
-  background: #3a5c8a;
-}
+    .card p {
+      margin: 0;
+      color: #5c6f82;
+      font-size: 14px;
+      line-height: 1.45;
+    }
 
-/* ANIMACIONES */
-@keyframes aparecer {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
+    .logout {
+      margin-top: 44px;
+      animation: aparecer 0.8s ease;
+    }
 
-@keyframes subir {
-  from {
-    opacity: 0;
-    transform: translateY(40px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-</style>
+    .logout button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      background: #4a6fa5;
+      color: #ffffff;
+      padding: 11px 24px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
 
+    .logout button:hover,
+    .logout button:focus-visible {
+      background: #3a5c8a;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(58, 92, 138, 0.22);
+      outline: none;
+    }
+
+    @keyframes aparecer {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes subir {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
 </head>
-
 <body>
 
-<h1>Panel Principal</h1>
+  <header class="header">
+    <h1>Panel Principal</h1>
+    <p id="saludoUsuario" class="subtitulo">Seleccioná una sección para continuar</p>
+  </header>
 
-<div class="menu">
+  <main class="menu">
+    <button type="button" class="card" onclick="irA('pension.html')">
+      <h2>Pensión</h2>
+      <p>Gestión completa de inquilinos y pagos</p>
+    </button>
 
-  <div class="card" onclick="irPension()">
-    <h2>Pensión</h2>
-    <p>Gestión completa de inquilinos y pagos</p>
+    <button type="button" class="card" onclick="irA('ofice.html')">
+      <h2>Oficina</h2>
+      <p>Administración de servicios y registros</p>
+    </button>
+
+    <button type="button" class="card" onclick="irA('inquilinos.html')">
+      <h2>Inquilinos</h2>
+      <p>Agregar y editar información</p>
+    </button>
+  </main>
+
+  <div class="logout">
+    <button type="button" onclick="logout()">Cerrar Sesión</button>
   </div>
 
-  <div class="card" onclick="irOfice()">
-    <h2>Oficina</h2>
-    <p>Administración de servicios y registros</p>
-  </div>
+  <script>
+    const usuarioActivo = localStorage.getItem("usuarioActivo");
 
-  <div class="card" onclick="irInquilinos()">
-    <h2>Inquilinos</h2>
-    <p>Agregar y editar información</p>
-  </div>
+    if (!usuarioActivo) {
+      window.location.href = "index.html";
+    } else {
+      document.getElementById("saludoUsuario").textContent = `Sesión iniciada como ${usuarioActivo}`;
+    }
 
-</div>
+    function irA(ruta) {
+      window.location.href = ruta;
+    }
 
-<div class="logout">
-  <button onclick="logout()">Cerrar Sesión</button>
-</div>
-
-<script>
-function irInquilinos(){
-  window.location.href = "inquilinos.html";
-}
-
-function irPension(){
-  window.location.href = "pension.html";
-}
-
-function irOfice(){
-  window.location.href = "ofice.html";
-}
-
-function logout(){
-  localStorage.removeItem("usuarioActivo");
-  window.location.href = "login.html";
-}
-</script>
-<script>
-// 🔥 SOLUCIÓN REAL DE FOCO PARA ELECTRON
-
-function recuperarFoco() {
-  let input = document.querySelector("input:focus");
-
-  if (!input) {
-    let primero = document.querySelector("input, select");
-    if (primero) primero.focus();
-  }
-}
-
-// cuando hacés click en cualquier lado
-document.addEventListener("click", () => {
-  setTimeout(recuperarFoco, 10);
-});
-
-// cuando cambia algo
-document.addEventListener("change", () => {
-  setTimeout(recuperarFoco, 10);
-});
-
-// cuando la ventana vuelve
-window.addEventListener("focus", recuperarFoco);
-
-// al cargar
-window.addEventListener("load", recuperarFoco);
-</script>
-<script>
-</script>
+    function logout() {
+      localStorage.removeItem("usuarioActivo");
+      window.location.href = "index.html";
+    }
+  </script>
 </body>
 </html>
