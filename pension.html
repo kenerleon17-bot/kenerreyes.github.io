@@ -29,7 +29,7 @@
 
     .container {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1240px;
       margin: auto;
       background: #ffffff;
       padding: 24px;
@@ -178,7 +178,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 760px;
+      min-width: 920px;
     }
 
     th {
@@ -199,6 +199,18 @@
 
     tr:nth-child(even) td {
       background: #f5f9fd;
+    }
+
+    select.select-tabla {
+      padding: 5px 7px;
+      font-size: 13px;
+    }
+
+    select.select-quincena {
+      border-color: #d68910;
+      background: #fef9e7;
+      color: #7e5109;
+      font-weight: 600;
     }
 
     .historial-box {
@@ -343,6 +355,8 @@
             <th>Nombre</th>
             <th>Hab</th>
             <th>Arriendo</th>
+            <th>Servicios</th>
+            <th>Partes WiFi</th>
             <th>Luz</th>
             <th>Agua</th>
             <th>Gas</th>
@@ -382,6 +396,7 @@
       <h3 id="f_titulo">Factura</h3>
       <p id="f_nombre"></p>
       <p id="f_habitacion"></p>
+      <p id="f_periodo"></p>
       <p id="f_arriendo"></p>
       <p id="f_luz"></p>
       <p id="f_agua"></p>
@@ -398,12 +413,11 @@
       "enero", "febrero", "marzo", "abril", "mayo", "junio",
       "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
     ];
-    const WIFI_PARTES = {
+    const WIFI_POR_DEFECTO = {
       andres: 2,
       leandro: 1,
       julian: 1
     };
-    const TOTAL_PARTES_WIFI = 4;
 
     function mostrarMensaje(texto, tipo = "error") {
       const el = document.getElementById("mensaje");
@@ -427,44 +441,135 @@
       }
     }
 
+    function obtenerPartesWifiInquilino(clave, info) {
+      if (info && info.wifiPartes !== undefined && info.wifiPartes !== null && info.wifiPartes !== "") {
+        const parsed = parseInt(info.wifiPartes, 10);
+        return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+      }
+      const norm = normalizarClave(info?.nombre || clave);
+      return WIFI_POR_DEFECTO[norm] || 0;
+    }
+
+    function actualizarEstiloFactor(select) {
+      if (select.value === "0.5") {
+        select.classList.add("select-quincena");
+      } else {
+        select.classList.remove("select-quincena");
+      }
+    }
+
     function construirFila(datosFila, indice) {
       const fila = document.createElement("tr");
       const personas = parseInt(datosFila.personas, 10) || 1;
       fila.dataset.personas = String(personas);
 
-      const valores = [
+      // 0: #, 1: Nombre, 2: Hab, 3: Arriendo
+      const iniciales = [
         String(indice),
         datosFila.nombre,
         datosFila.habitacion ?? "-",
-        datosFila.arriendo ?? 0,
-        datosFila.luz ?? "-",
-        datosFila.agua ?? "-",
-        datosFila.gas ?? "-",
-        datosFila.wifi ?? "-",
-        datosFila.total ?? "-"
+        datosFila.arriendo ?? 0
       ];
 
-      valores.forEach((val) => {
+      iniciales.forEach((val) => {
         const td = document.createElement("td");
         td.textContent = String(val);
         fila.appendChild(td);
       });
 
-      // Estado
+      // 4: Factor de servicios (1 = Completo, 0.5 = Quincena)
+      const tdFactor = document.createElement("td");
+      const selectFactor = document.createElement("select");
+      selectFactor.className = "select-tabla";
+
+      const opCompleto = document.createElement("option");
+      opCompleto.value = "1";
+      opCompleto.textContent = "Completo (100%)";
+
+      const opQuincena = document.createElement("option");
+      opQuincena.value = "0.5";
+      opQuincena.textContent = "Quincena (50%)";
+
+      const factorGuardado = String(datosFila.factorServicios ?? "1");
+      if (factorGuardado === "0.5") {
+        opQuincena.selected = true;
+      } else {
+        opCompleto.selected = true;
+      }
+
+      selectFactor.append(opCompleto, opQuincena);
+      actualizarEstiloFactor(selectFactor);
+
+      selectFactor.addEventListener("change", () => {
+        actualizarEstiloFactor(selectFactor);
+        if (fila.children[10] && fila.children[10].textContent !== "-") {
+          calcular();
+        } else {
+          guardarDatos(false);
+        }
+      });
+
+      tdFactor.appendChild(selectFactor);
+      fila.appendChild(tdFactor);
+
+      // 5: Partes WiFi por fila (0 a 4)
+      const tdWifiPartes = document.createElement("td");
+      const selectWifi = document.createElement("select");
+      selectWifi.className = "select-tabla";
+      const partesActuales = datosFila.wifiPartes !== undefined
+        ? (parseInt(datosFila.wifiPartes, 10) || 0)
+        : (WIFI_POR_DEFECTO[normalizarClave(datosFila.nombre)] || 0);
+
+      [0, 1, 2, 3, 4].forEach((numParte) => {
+        const opt = document.createElement("option");
+        opt.value = String(numParte);
+        opt.textContent = numParte === 0 ? "No (0)" : `${numParte}`;
+        if (numParte === partesActuales) opt.selected = true;
+        selectWifi.appendChild(opt);
+      });
+
+      selectWifi.addEventListener("change", () => {
+        if (fila.children[10] && fila.children[10].textContent !== "-") {
+          calcular();
+        } else {
+          guardarDatos(false);
+        }
+      });
+
+      tdWifiPartes.appendChild(selectWifi);
+      fila.appendChild(tdWifiPartes);
+
+      // 6: Luz, 7: Agua, 8: Gas, 9: WiFi, 10: Total
+      const montos = [
+        datosFila.luz ?? "-",
+        datosFila.agua ?? "-",
+        datosFila.gas ?? "-",
+        datosFila.wifi ?? (partesActuales > 0 ? "0" : "-"),
+        datosFila.total ?? "-"
+      ];
+
+      montos.forEach((val) => {
+        const td = document.createElement("td");
+        td.textContent = String(val);
+        fila.appendChild(td);
+      });
+
+      // 11: Estado
       const tdEstado = document.createElement("td");
-      const select = document.createElement("select");
+      const selectEstado = document.createElement("select");
+      selectEstado.className = "select-tabla";
       ["Pendiente", "Pagado"].forEach((estadoOp) => {
         const opt = document.createElement("option");
         opt.value = estadoOp;
         opt.textContent = estadoOp;
         if (datosFila.estado === estadoOp) opt.selected = true;
-        select.appendChild(opt);
+        selectEstado.appendChild(opt);
       });
-      select.addEventListener("change", () => guardarDatos(false));
-      tdEstado.appendChild(select);
+      selectEstado.addEventListener("change", () => guardarDatos(false));
+      tdEstado.appendChild(selectEstado);
       fila.appendChild(tdEstado);
 
-      // Eliminar fila
+      // 12: Eliminar fila
       const tdEliminar = document.createElement("td");
       const btnEliminar = document.createElement("button");
       btnEliminar.type = "button";
@@ -478,7 +583,7 @@
       tdEliminar.appendChild(btnEliminar);
       fila.appendChild(tdEliminar);
 
-      // Factura
+      // 13: Factura
       const tdFactura = document.createElement("td");
       const btnFactura = document.createElement("button");
       btnFactura.type = "button";
@@ -529,17 +634,19 @@
       }
 
       const nombreVisible = encontrado.info.nombre || encontrado.clave;
-      const usaWifi = Boolean(WIFI_PARTES[normalizarClave(nombreVisible)]);
+      const partesWifi = obtenerPartesWifiInquilino(encontrado.clave, encontrado.info);
 
       const fila = construirFila(
         {
           nombre: nombreVisible,
           habitacion: encontrado.info.habitacion || "-",
           arriendo: Number(encontrado.info.arriendo) || 0,
+          factorServicios: "1",
+          wifiPartes: partesWifi,
           luz: "-",
           agua: "-",
           gas: "-",
-          wifi: usaWifi ? "0" : "-",
+          wifi: partesWifi > 0 ? "0" : "-",
           total: "-",
           estado: "Pendiente",
           personas: parseInt(encontrado.info.personas, 10) || 1
@@ -553,6 +660,18 @@
       guardarDatos(false);
     }
 
+    function obtenerFactorFila(fila) {
+      const sel = fila.children[4]?.querySelector("select");
+      const val = sel ? parseFloat(sel.value) : 1;
+      return val === 0.5 ? 0.5 : 1;
+    }
+
+    function obtenerPartesWifiFila(fila) {
+      const sel = fila.children[5]?.querySelector("select");
+      const val = sel ? parseInt(sel.value, 10) : 0;
+      return Number.isFinite(val) && val > 0 ? val : 0;
+    }
+
     function calcular() {
       const filas = Array.from(tablaCuerpo.rows);
       if (filas.length === 0) {
@@ -560,39 +679,53 @@
         return;
       }
 
-      let totalPersonas = 0;
+      let totalPersonasPonderadas = 0;
+      let totalPartesWifiPonderadas = 0;
+
       filas.forEach((fila) => {
-        totalPersonas += parseInt(fila.dataset.personas, 10) || 1;
+        const p = parseInt(fila.dataset.personas, 10) || 1;
+        const factor = obtenerFactorFila(fila);
+        totalPersonasPonderadas += p * factor;
+
+        const partesBaseWifi = obtenerPartesWifiFila(fila);
+        if (partesBaseWifi > 0) {
+          totalPartesWifiPonderadas += partesBaseWifi * factor;
+        }
       });
-      if (totalPersonas === 0) totalPersonas = 1;
+
+      if (totalPersonasPonderadas <= 0) totalPersonasPonderadas = 1;
 
       const luzTotal = Number(document.getElementById("luz").value) || 0;
       const aguaTotal = Number(document.getElementById("agua").value) || 0;
       const gasTotal = Number(document.getElementById("gas").value) || 0;
       const wifiTotal = Number(document.getElementById("wifi").value) || 0;
 
-      const luzUnit = luzTotal / totalPersonas;
-      const aguaUnit = aguaTotal / totalPersonas;
-      const gasUnit = gasTotal / totalPersonas;
+      const luzUnit = luzTotal / totalPersonasPonderadas;
+      const aguaUnit = aguaTotal / totalPersonasPonderadas;
+      const gasUnit = gasTotal / totalPersonasPonderadas;
 
       filas.forEach((fila) => {
         const celdas = fila.children;
-        const claveNombre = normalizarClave(celdas[1].textContent);
         const p = parseInt(fila.dataset.personas, 10) || 1;
-        const partesWifi = WIFI_PARTES[claveNombre] || 0;
-        const wifiValor = partesWifi > 0 ? (wifiTotal / TOTAL_PARTES_WIFI) * partesWifi : 0;
+        const factor = obtenerFactorFila(fila);
+        const peso = p * factor;
+
+        const partesBaseWifi = obtenerPartesWifiFila(fila);
+        const wifiValor = (partesBaseWifi > 0 && totalPartesWifiPonderadas > 0)
+          ? (wifiTotal / totalPartesWifiPonderadas) * (partesBaseWifi * factor)
+          : 0;
 
         const arriendo = parseFloat(celdas[3].textContent) || 0;
-        const luzFila = luzUnit * p;
-        const aguaFila = aguaUnit * p;
-        const gasFila = gasUnit * p;
+        const luzFila = luzUnit * peso;
+        const aguaFila = aguaUnit * peso;
+        const gasFila = gasUnit * peso;
         const totalFila = arriendo + luzFila + aguaFila + gasFila + wifiValor;
 
-        celdas[4].textContent = luzFila.toFixed(0);
-        celdas[5].textContent = aguaFila.toFixed(0);
-        celdas[6].textContent = gasFila.toFixed(0);
-        celdas[7].textContent = wifiValor > 0 ? wifiValor.toFixed(0) : "0";
-        celdas[8].textContent = totalFila.toFixed(0);
+        celdas[6].textContent = luzFila.toFixed(0);
+        celdas[7].textContent = aguaFila.toFixed(0);
+        celdas[8].textContent = gasFila.toFixed(0);
+        celdas[9].textContent = partesBaseWifi > 0 ? wifiValor.toFixed(0) : "0";
+        celdas[10].textContent = totalFila.toFixed(0);
       });
 
       guardarDatos(false);
@@ -607,16 +740,27 @@
 
       const c = fila.children;
       const mesTexto = document.getElementById("mes").value;
+      const factor = obtenerFactorFila(fila);
 
       document.getElementById("f_titulo").textContent = `Factura - ${mesTexto.charAt(0).toUpperCase() + mesTexto.slice(1)}`;
       document.getElementById("f_nombre").textContent = `Inquilino: ${c[1].textContent}`;
       document.getElementById("f_habitacion").textContent = `Habitación: ${c[2].textContent}`;
+
+      const periodoEl = document.getElementById("f_periodo");
+      if (factor === 0.5) {
+        periodoEl.style.display = "block";
+        periodoEl.textContent = "Servicios: Quincena (50%)";
+      } else {
+        periodoEl.style.display = "none";
+        periodoEl.textContent = "";
+      }
+
       document.getElementById("f_arriendo").textContent = `Arriendo: $${c[3].textContent}`;
-      document.getElementById("f_luz").textContent = `Luz: $${c[4].textContent}`;
-      document.getElementById("f_agua").textContent = `Agua: $${c[5].textContent}`;
-      document.getElementById("f_gas").textContent = `Gas: $${c[6].textContent}`;
-      document.getElementById("f_wifi").textContent = `WiFi: $${c[7].textContent}`;
-      document.getElementById("f_total").textContent = `TOTAL: $${c[8].textContent}`;
+      document.getElementById("f_luz").textContent = `Luz: $${c[6].textContent}`;
+      document.getElementById("f_agua").textContent = `Agua: $${c[7].textContent}`;
+      document.getElementById("f_gas").textContent = `Gas: $${c[8].textContent}`;
+      document.getElementById("f_wifi").textContent = `WiFi: $${c[9].textContent}`;
+      document.getElementById("f_total").textContent = `TOTAL: $${c[10].textContent}`;
 
       const contenedorOculto = document.getElementById("factura");
       const box = document.getElementById("facturaBox");
@@ -643,17 +787,21 @@
 
       const data = filas.map((fila) => {
         const c = fila.children;
-        const sel = c[9].querySelector("select");
+        const selFactor = c[4].querySelector("select");
+        const selWifi = c[5].querySelector("select");
+        const selEstado = c[11].querySelector("select");
         return {
           nombre: c[1].textContent,
           habitacion: c[2].textContent,
           arriendo: c[3].textContent,
-          luz: c[4].textContent,
-          agua: c[5].textContent,
-          gas: c[6].textContent,
-          wifi: c[7].textContent,
-          total: c[8].textContent,
-          estado: sel ? sel.value : "Pendiente",
+          factorServicios: selFactor ? selFactor.value : "1",
+          wifiPartes: selWifi ? selWifi.value : "0",
+          luz: c[6].textContent,
+          agua: c[7].textContent,
+          gas: c[8].textContent,
+          wifi: c[9].textContent,
+          total: c[10].textContent,
+          estado: selEstado ? selEstado.value : "Pendiente",
           personas: parseInt(fila.dataset.personas, 10) || 1
         };
       });
