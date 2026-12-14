@@ -28,7 +28,7 @@
 
     .container {
       width: 100%;
-      max-width: 980px;
+      max-width: 1060px;
       margin: auto;
       background: #ffffff;
       padding: 24px;
@@ -67,7 +67,7 @@
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 14px;
       margin-bottom: 18px;
     }
@@ -85,7 +85,7 @@
       font-weight: 600;
     }
 
-    input {
+    input, select {
       font-family: inherit;
       font-size: 14px;
       padding: 9px 11px;
@@ -98,7 +98,7 @@
       transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
     }
 
-    input:focus {
+    input:focus, select:focus {
       border-color: #4a6fa5;
       background: #ffffff;
       box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.15);
@@ -187,7 +187,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 580px;
+      min-width: 660px;
     }
 
     th {
@@ -255,6 +255,16 @@
         <label for="personas">Personas</label>
         <input type="number" id="personas" min="1" step="1" value="1">
       </div>
+      <div class="campo">
+        <label for="wifiPartes">Partes WiFi</label>
+        <select id="wifiPartes">
+          <option value="0" selected>No usa (0)</option>
+          <option value="1">1 parte</option>
+          <option value="2">2 partes</option>
+          <option value="3">3 partes</option>
+          <option value="4">4 partes</option>
+        </select>
+      </div>
     </div>
 
     <div id="mensaje" class="mensaje"></div>
@@ -274,6 +284,7 @@
             <th>Habitación</th>
             <th>Arriendo</th>
             <th>Personas</th>
+            <th>WiFi</th>
             <th>Acción</th>
           </tr>
         </thead>
@@ -284,11 +295,24 @@
 
   <script>
     let editandoClave = null;
+    const WIFI_POR_DEFECTO = {
+      andres: 2,
+      leandro: 1,
+      julian: 1
+    };
 
     function mostrarMensaje(texto, tipo = "error") {
       const el = document.getElementById("mensaje");
       el.textContent = texto;
       el.className = `mensaje ${tipo}`;
+    }
+
+    function normalizarClave(texto) {
+      return String(texto || "")
+        .toLowerCase()
+        .trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
     }
 
     function obtenerDatos() {
@@ -308,11 +332,21 @@
       return "$" + num.toLocaleString("es-AR", { maximumFractionDigits: 2 });
     }
 
+    function obtenerWifiGuardado(clave, item) {
+      if (item && item.wifiPartes !== undefined && item.wifiPartes !== null && item.wifiPartes !== "") {
+        const parsed = parseInt(item.wifiPartes, 10);
+        return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+      }
+      const norm = normalizarClave(item?.nombre || clave);
+      return WIFI_POR_DEFECTO[norm] || 0;
+    }
+
     function guardar() {
       const nombreInput = document.getElementById("nombre");
       const habitacionInput = document.getElementById("habitacion");
       const arriendoInput = document.getElementById("arriendo");
       const personasInput = document.getElementById("personas");
+      const wifiInput = document.getElementById("wifiPartes");
 
       const nombreLimpio = nombreInput.value.trim();
       if (!nombreLimpio) {
@@ -327,6 +361,7 @@
       const arriendo = Number.isFinite(arriendoNum) && arriendoNum >= 0 ? arriendoNum : 0;
       const personasNum = parseInt(personasInput.value, 10);
       const personas = Number.isFinite(personasNum) && personasNum >= 1 ? personasNum : 1;
+      const wifiPartes = parseInt(wifiInput.value, 10) || 0;
 
       const datos = obtenerDatos();
 
@@ -343,7 +378,8 @@
         nombre: nombreLimpio,
         habitacion,
         arriendo,
-        personas
+        personas,
+        wifiPartes
       };
 
       guardarDatos(datos);
@@ -363,6 +399,7 @@
       document.getElementById("habitacion").value = item.habitacion === "-" ? "" : (item.habitacion || "");
       document.getElementById("arriendo").value = item.arriendo ?? 0;
       document.getElementById("personas").value = item.personas ?? 1;
+      document.getElementById("wifiPartes").value = String(obtenerWifiGuardado(clave, item));
 
       document.getElementById("btnGuardar").textContent = "Guardar cambios";
       document.getElementById("btnCancelar").style.display = "inline-block";
@@ -402,7 +439,7 @@
       if (claves.length === 0) {
         const fila = document.createElement("tr");
         const celda = document.createElement("td");
-        celda.colSpan = 6;
+        celda.colSpan = 7;
         celda.textContent = "No hay inquilinos registrados todavía.";
         fila.appendChild(celda);
         tbody.appendChild(fila);
@@ -413,6 +450,7 @@
           const habitacionMostrar = item.habitacion || "-";
           const arriendoNum = Number(item.arriendo) || 0;
           const personasNum = Number(item.personas) || 1;
+          const partesWifi = obtenerWifiGuardado(clave, item);
 
           sumaArriendo += arriendoNum;
           sumaPersonas += personasNum;
@@ -424,7 +462,8 @@
             nombreMostrar,
             habitacionMostrar,
             formatearMonto(arriendoNum),
-            String(personasNum)
+            String(personasNum),
+            partesWifi > 0 ? `${partesWifi} ${partesWifi === 1 ? "parte" : "partes"}` : "No"
           ];
 
           celdas.forEach((texto) => {
@@ -469,6 +508,7 @@
       document.getElementById("habitacion").value = "";
       document.getElementById("arriendo").value = "";
       document.getElementById("personas").value = "1";
+      document.getElementById("wifiPartes").value = "0";
       document.getElementById("btnGuardar").textContent = "Agregar";
       document.getElementById("btnCancelar").style.display = "none";
     }
