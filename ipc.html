@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proyección IPC y Alquileres</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Georgia", serif;
+      background-color: #1f2d3d;
+      background-image:
+        linear-gradient(180deg, rgba(15, 23, 42, 0.28) 0%, rgba(15, 23, 42, 0.48) 100%),
+        url("./img/fondo-menu.jpg");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px 16px 56px;
+      color: #2c3e50;
+    }
+
+    .titulo {
+      text-align: center;
+      font-size: clamp(28px, 4.5vw, 38px);
+      margin: 0 0 24px;
+      color: #ffffff;
+      font-weight: 600;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: auto;
+      background: rgba(255, 255, 255, 0.96);
+      padding: 24px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(201, 214, 227, 0.95);
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.28);
+    }
+
+    .barra-superior {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e1e9f0;
+    }
+
+    .estado-api {
+      font-size: 13px;
+      color: #3a5c8a;
+      background: #eef4fa;
+      border: 1px solid #c9d6e3;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    .calc-rapida {
+      background: #f5f9fd;
+      border: 1.5px solid #c9d6e3;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .calc-rapida h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+      color: #2c3e50;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+
+    .resultado-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1.5px solid #4a6fa5;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .resultado-principal {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1e8449;
+    }
+
+    .resultado-detalle {
+      font-size: 14px;
+      color: #5c6f82;
+    }
+
+    .resumen {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      background: #f5f9fd;
+      border: 1px solid #d3dde6;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 13px;
+      color: #5c6f82;
+      margin-bottom: 4px;
+    }
+
+    .stat-valor {
+      font-size: 20px;
+      font-weight: 600;
+      color: #2c3e50;
+    }
+
+    .campo {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #2c3e50;
+    }
+
+    input, select {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 9px 11px;
+      border: 1.5px solid #b0c4d4;
+      border-radius: 8px;
+      background: #f8fbff;
+      color: #1f2d3d;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: #4a6fa5;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.15);
+    }
+
+    .acciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      background: #4a6fa5;
+      color: #ffffff;
+      padding: 9px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    button:hover {
+      background: #3a5c8a;
+      transform: translateY(-1px);
+    }
+
+    button.btn-sm {
+      padding: 6px 11px;
+      font-size: 13px;
+    }
+
+    button.secundario {
+      background: #6c849d;
+    }
+
+    button.secundario:hover {
+      background: #556c84;
+    }
+
+    button.exito-btn {
+      background: #1e8449;
+    }
+
+    button.exito-btn:hover {
+      background: #176638;
+    }
+
+    .mensaje {
+      min-height: 20px;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .error { color: #c0392b; }
+    .exito { color: #1e8449; }
+
+    .tabla-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+    }
+
+    th {
+      background: #4a6fa5;
+      color: #ffffff;
+      padding: 10px 8px;
+      font-size: 14px;
+    }
+
+    td {
+      border: 1px solid #d3dde6;
+      padding: 9px 8px;
+      text-align: center;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    tr:nth-child(even) td {
+      background: #f5f9fd;
+    }
+
+    .fila-calculada td {
+      background: #eef6ff !important;
+    }
+
+    .acciones-fila {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nota {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #5c6f82;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        background-attachment: scroll;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1 class="titulo">Proyección IPC y Alquileres</h1>
+
+  <div class="container">
+    <div class="barra-superior">
+      <div id="estadoApi" class="estado-api">Cargando último IPC interanual...</div>
+      <div class="acciones" style="margin:0;">
+        <button type="button" class="secundario" onclick="consultarIPC(true)">Actualizar IPC</button>
+        <button type="button" class="secundario" onclick="volverMenu()">Volver al Menú</button>
+      </div>
+    </div>
+
+    <section class="calc-rapida">
+      <h2>Calculadora rápida para el próximo año</h2>
+      <div class="calc-grid">
+        <div class="campo">
+          <label for="montoActual">Monto que cobrás hoy</label>
+          <input type="number" id="montoActual" min="0" step="any" placeholder="Ej. 115000">
+        </div>
+
+        <div class="campo">
+          <label for="pctAjuste">IPC / Porcentaje anual (%)</label>
+          <input type="number" id="pctAjuste" step="0.1" value="0" oninput="actualizarResumenCabecera()">
+        </div>
+
+        <div class="campo">
+          <label for="redondeo">Redondeo</label>
+          <select id="redondeo" onchange="actualizarResumenCabecera()">
+            <option value="1">Sin redondeo ($1)</option>
+            <option value="100">Centena ($100)</option>
+            <option value="1000" selected>Miles ($1.000)</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <button type="button" class="exito-btn" onclick="calcularMontoManual()">Calcular</button>
+        </div>
+      </div>
+
+      <div id="resultadoCalc" class="resultado-box" style="display: none;">
+        <div>
+          <div class="resultado-detalle">A cobrar a partir del próximo año:</div>
+          <div id="nuevoMontoTexto" class="resultado-principal">$0</div>
+        </div>
+        <div id="detalleCalc" class="resultado-detalle"></div>
+      </div>
+    </section>
+
+    <div id="mensaje" class="mensaje"></div>
+
+    <div class="resumen">
+      <div class="stat">
+        <span class="stat-label">Arriendo actual total</span>
+        <span id="resActual" class="stat-valor">$0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Variación aplicada</span>
+        <span id="resPct" class="stat-valor">0%</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Arriendo proyectado</span>
+        <span id="resNuevo" class="stat-valor">$0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Diferencia estimada</span>
+        <span id="resDiff" class="stat-valor">$0</span>
+      </div>
+    </div>
+
+    <div class="acciones">
+      <button type="button" onclick="calcularTodosInquilinos()">Calcular todos</button>
+      <button type="button" class="exito-btn" onclick="aplicarTodosAInquilinos()">Aplicar a todos</button>
+    </div>
+
+    <div class="tabla-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Inquilino</th>
+            <th>Habitación</th>
+            <th>Actual</th>
+            <th>Nuevo estimado</th>
+            <th>Variación ($)</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpoIpc"></tbody>
+      </table>
+    </div>
+
+    <p class="nota">
+      Fuente automática: API pública de ArgentinaDatos (basada en IPC INDEC), con caché local en <code>localStorage</code>.
+      El aumento de cada fila se guarda en <code>inquilinos</code> cuando presionás <strong>Aplicar</strong>; no modifica meses cerrados de <code>pension_&lt;mes&gt;</code>.
+    </p>
+  </div>
+
+  <script>
+    const CACHE_KEY = "ipc_cache_interanual";
+    let ipcOficial = null;
+    const simulacionesFila = {};
+
+    function mostrarMensaje(texto, tipo = "error") {
+      const el = document.getElementById("mensaje");
+      el.textContent = texto;
+      el.className = `mensaje ${tipo}`;
+    }
+
+    function formatoARS(n) {
+      return "$" + (Number(n) || 0).toLocaleString("es-AR", { maximumFractionDigits: 0 });
+    }
+
+    function redondearValor(valor, paso) {
+      const p = Number(paso) || 1;
+      return Math.round(valor / p) * p;
+    }
+
+    function obtenerInquilinos() {
+      try {
+        return JSON.parse(localStorage.getItem("inquilinos")) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function guardarInquilinos(datos) {
+      localStorage.setItem("inquilinos", JSON.stringify(datos));
+    }
+
+    function calcularMontoManual() {
+      const montoInput = document.getElementById("montoActual");
+      const pctInput = document.getElementById("pctAjuste");
+      const paso = Number(document.getElementById("redondeo").value) || 1;
+
+      const actual = Number(montoInput.value);
+      const pct = Number(pctInput.value);
+
+      if (!Number.isFinite(actual) || actual <= 0) {
+        mostrarMensaje("Ingresá el monto que cobrás hoy para calcular.", "error");
+        montoInput.focus();
+        return;
+      }
+
+      if (!Number.isFinite(pct)) {
+        mostrarMensaje("Ingresá un porcentaje válido.", "error");
+        pctInput.focus();
+        return;
+      }
+
+      const nuevo = redondearValor(actual * (1 + pct / 100), paso);
+      const diff = nuevo - actual;
+
+      document.getElementById("nuevoMontoTexto").textContent = formatoARS(nuevo);
+      document.getElementById("detalleCalc").textContent =
+        `Actual: ${formatoARS(actual)} · Ajuste: ${pct}% · Diferencia: ${diff >= 0 ? "+" : ""}${formatoARS(diff)}`;
+      document.getElementById("resultadoCalc").style.display = "flex";
+      mostrarMensaje("Cálculo listo para el próximo año.", "exito");
+    }
+
+    async function consultarIPC(forzar = false) {
+      const estadoEl = document.getElementById("estadoApi");
+      const cachedRaw = localStorage.getItem(CACHE_KEY);
+
+      if (!forzar && cachedRaw) {
+        try {
+          const cached = JSON.parse(cachedRaw);
+          if (cached && typeof cached.valor === "number") {
+            ipcOficial = cached;
+            estadoEl.textContent = `IPC interanual: ${cached.valor}% (fecha ${cached.fecha} · caché local)`;
+            document.getElementById("pctAjuste").value = String(cached.valor);
+            renderizarInquilinos();
+          }
+        } catch {}
+      }
+
+      try {
+        const resp = await fetch("https://api.argentinadatos.com/v1/finanzas/indices/inflacionInteranual");
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const lista = await resp.json();
+        if (!Array.isArray(lista) || lista.length === 0) throw new Error("Sin datos");
+
+        const ultimo = lista[lista.length - 1];
+        ipcOficial = {
+          valor: Number(ultimo.valor),
+          fecha: String(ultimo.fecha || ""),
+          actualizado: new Date().toISOString()
+        };
+        localStorage.setItem(CACHE_KEY, JSON.stringify(ipcOficial));
+
+        estadoEl.textContent = `IPC interanual: ${ipcOficial.valor}% (dato al ${ipcOficial.fecha})`;
+        document.getElementById("pctAjuste").value = String(ipcOficial.valor);
+        mostrarMensaje("Índice actualizado desde ArgentinaDatos.", "exito");
+        renderizarInquilinos();
+      } catch {
+        if (ipcOficial !== null) {
+          estadoEl.textContent = `Sin conexión nueva · usando caché ${ipcOficial.valor}% (${ipcOficial.fecha})`;
+        } else {
+          estadoEl.textContent = "API no disponible · ingresá un % manual";
+        }
+        renderizarInquilinos();
+      }
+    }
+
+    function calcularFila(clave) {
+      const datos = obtenerInquilinos();
+      const item = datos[clave];
+      if (!item) return;
+
+      const actual = Number(item.arriendo) || 0;
+      const pct = Number(document.getElementById("pctAjuste").value) || 0;
+      const paso = Number(document.getElementById("redondeo").value) || 1;
+      const nuevo = redondearValor(actual * (1 + pct / 100), paso);
+
+      simulacionesFila[clave] = { actual, nuevo, pct };
+      renderizarInquilinos();
+      mostrarMensaje(`Aumento calculado para ${item.nombre || clave}: ${formatoARS(nuevo)}.`, "exito");
+    }
+
+    function aplicarFila(clave) {
+      const datos = obtenerInquilinos();
+      const item = datos[clave];
+      if (!item) return;
+
+      const actual = Number(item.arriendo) || 0;
+      const pct = Number(document.getElementById("pctAjuste").value) || 0;
+      const paso = Number(document.getElementById("redondeo").value) || 1;
+      const sim = simulacionesFila[clave];
+      const nuevo = sim ? sim.nuevo : redondearValor(actual * (1 + pct / 100), paso);
+
+      const ok = confirm(`¿Aplicar el nuevo arriendo de ${formatoARS(nuevo)} a ${item.nombre || clave}?`);
+      if (!ok) return;
+
+      datos[clave].arriendo = nuevo;
+      guardarInquilinos(datos);
+      delete simulacionesFila[clave];
+
+      renderizarInquilinos();
+      mostrarMensaje(`Arriendo actualizado para ${item.nombre || clave} (${formatoARS(nuevo)}).`, "exito");
+    }
+
+    function calcularTodosInquilinos() {
+      const datos = obtenerInquilinos();
+      const claves = Object.keys(datos);
+      if (claves.length === 0) {
+        mostrarMensaje("No hay inquilinos registrados para calcular.", "error");
+        return;
+      }
+
+      const pct = Number(document.getElementById("pctAjuste").value) || 0;
+      const paso = Number(document.getElementById("redondeo").value) || 1;
+
+      claves.forEach((clave) => {
+        const actual = Number(datos[clave]?.arriendo) || 0;
+        simulacionesFila[clave] = {
+          actual,
+          nuevo: redondearValor(actual * (1 + pct / 100), paso),
+          pct
+        };
+      });
+
+      renderizarInquilinos();
+      mostrarMensaje("Aumento calculado para todos los inquilinos. Revisá y aplicá.", "exito");
+    }
+
+    function aplicarTodosAInquilinos() {
+      const datos = obtenerInquilinos();
+      const claves = Object.keys(datos);
+      if (claves.length === 0) {
+        mostrarMensaje("No hay inquilinos registrados para actualizar.", "error");
+        return;
+      }
+
+      const pct = Number(document.getElementById("pctAjuste").value) || 0;
+      const paso = Number(document.getElementById("redondeo").value) || 1;
+
+      const ok = confirm(`¿Aplicar el aumento calculado a todos los inquilinos (${claves.length})?`);
+      if (!ok) return;
+
+      claves.forEach((clave) => {
+        const actual = Number(datos[clave]?.arriendo) || 0;
+        const sim = simulacionesFila[clave];
+        datos[clave].arriendo = sim ? sim.nuevo : redondearValor(actual * (1 + pct / 100), paso);
+        delete simulacionesFila[clave];
+      });
+
+      guardarInquilinos(datos);
+      renderizarInquilinos();
+      mostrarMensaje("Todos los arriendos base fueron actualizados.", "exito");
+    }
+
+    function actualizarResumenCabecera() {
+      const datos = obtenerInquilinos();
+      const claves = Object.keys(datos);
+      const pct = Number(document.getElementById("pctAjuste").value) || 0;
+      const paso = Number(document.getElementById("redondeo").value) || 1;
+
+      let sumaActual = 0;
+      let sumaNuevo = 0;
+
+      claves.forEach((clave) => {
+        const actual = Number(datos[clave]?.arriendo) || 0;
+        const sim = simulacionesFila[clave];
+        const nuevo = sim ? sim.nuevo : redondearValor(actual * (1 + pct / 100), paso);
+        sumaActual += actual;
+        sumaNuevo += nuevo;
+      });
+
+      document.getElementById("resActual").textContent = formatoARS(sumaActual);
+      document.getElementById("resPct").textContent = `${pct}%`;
+      document.getElementById("resNuevo").textContent = formatoARS(sumaNuevo);
+      document.getElementById("resDiff").textContent = `${sumaNuevo - sumaActual >= 0 ? "+" : ""}${formatoARS(sumaNuevo - sumaActual)}`;
+    }
+
+    function renderizarInquilinos() {
+      const datos = obtenerInquilinos();
+      const claves = Object.keys(datos);
+      const tbody = document.getElementById("cuerpoIpc");
+      tbody.innerHTML = "";
+
+      if (claves.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7">No hay inquilinos registrados en <code>localStorage</code>.</td></tr>`;
+        actualizarResumenCabecera();
+        return;
+      }
+
+      claves.forEach((clave, idx) => {
+        const item = datos[clave] || {};
+        const actual = Number(item.arriendo) || 0;
+        const sim = simulacionesFila[clave];
+        const tieneSim = Boolean(sim);
+        const nuevo = tieneSim ? sim.nuevo : actual;
+        const diff = nuevo - actual;
+
+        const tr = document.createElement("tr");
+        if (tieneSim) tr.className = "fila-calculada";
+
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td>${item.nombre || clave}</td>
+          <td>${item.habitacion || "-"}</td>
+          <td>${formatoARS(actual)}</td>
+          <td>${tieneSim ? `<strong>${formatoARS(nuevo)}</strong>` : "Sin calcular"}</td>
+          <td>${tieneSim ? `${diff >= 0 ? "+" : ""}${formatoARS(diff)}` : "-"}</td>
+          <td>
+            <div class="acciones-fila">
+              <button type="button" class="btn-sm" onclick="calcularFila('${clave.replace(/'/g, "\\'")}')">Calcular</button>
+              <button type="button" class="btn-sm exito-btn" onclick="aplicarFila('${clave.replace(/'/g, "\\'")}')">Aplicar</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      actualizarResumenCabecera();
+    }
+
+    function volverMenu() {
+      window.location.href = "menu.html";
+    }
+
+    window.addEventListener("load", () => {
+      renderizarInquilinos();
+      consultarIPC(false);
+    });
+  </script>
+</body>
+</html>
